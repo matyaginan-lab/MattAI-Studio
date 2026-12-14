@@ -1,0 +1,12 @@
+config.json
+assets/
+refs/
+dist/
+build/
+*.bak
+library.json
+pipes.json
+pipe_sessions.json
+projects.json
+models_cache.json
+__pycache__/
