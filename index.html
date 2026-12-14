@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="ru" class="fx"><head><meta charset="utf-8"><title>MattAI Studio</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%237c6cff'/%3E%3Cstop offset='1' stop-color='%233cc4b8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23171d29'/%3E%3Cpath d='M14 45V19h8l10 14 10-14h8v26h-8V31L32 45 22 31v14z' fill='url(%23g)'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f1220;--panel:#1b2030;--panel2:#262d44;--line:#343b55;--txt:#f1f2fa;--mute:#a0a8bf;--acc:#a18cff;--acc2:#3cc4b8;--warn:#f3c478;--bad:#ff777e;--edge:#5a46c8}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#3a2d63 0,transparent 36%),radial-gradient(ellipse at 0% 100%,#12354a 0,transparent 40%),var(--bg);color:var(--txt);font:14px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:214px 1fr;grid-template-rows:68px minmax(0,1fr);overflow:hidden}
+aside,header,main{position:relative;z-index:1}
+h2{font-family:Bahnschrift,"Segoe UI",sans-serif;margin:0 0 10px;font-size:18px}
+.floor{position:fixed;left:0;right:0;bottom:0;height:46vh;perspective:520px;pointer-events:none;z-index:0;opacity:.5}
+.floor i{position:absolute;inset:0;background-image:linear-gradient(#7c6cff40 1px,transparent 1px),linear-gradient(90deg,#7c6cff40 1px,transparent 1px);background-size:64px 64px;transform:rotateX(72deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000,transparent 85%);mask-image:linear-gradient(to top,#000,transparent 85%);animation:fl 7s linear infinite}
+@keyframes fl{to{background-position:0 64px}}
+html:not(.fx) .floor{display:none}
+aside{grid-row:1/3;background:linear-gradient(180deg,#151a2b,#0f1322);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:6px 0 30px #0006}
+.brand{display:flex;align-items:center;gap:12px;font:700 19px Bahnschrift,"Segoe UI",sans-serif;padding:2px 6px 18px}.brand i{color:var(--acc);font-style:normal}
+.cube{width:26px;height:26px;position:relative;transform-style:preserve-3d;animation:spin 14s linear infinite;margin:4px 6px 4px 2px}
+.cube b{position:absolute;inset:0;display:grid;place-items:center;font:700 13px Bahnschrift;color:#fff;background:linear-gradient(135deg,#7c6cff,#3cc4b8);border:1px solid #fff4;opacity:.92}
+.cube b:nth-child(1){transform:translateZ(13px)}.cube b:nth-child(2){transform:rotateY(180deg) translateZ(13px)}.cube b:nth-child(3){transform:rotateY(90deg) translateZ(13px)}.cube b:nth-child(4){transform:rotateY(-90deg) translateZ(13px)}.cube b:nth-child(5){transform:rotateX(90deg) translateZ(13px)}.cube b:nth-child(6){transform:rotateX(-90deg) translateZ(13px)}
+@keyframes spin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+html:not(.fx) .cube{animation:none}
+.tab{all:unset;cursor:pointer;padding:11px 14px;border-radius:11px;color:var(--mute);display:block;background:#1a2036;box-shadow:0 4px 0 #0c0f1c,0 8px 14px #0005;transition:transform .08s,box-shadow .08s,color .15s}
+.tab:hover{color:var(--txt);transform:translateY(-1px)}.tab:active,.tab.on{transform:translateY(3px);box-shadow:0 1px 0 #0c0f1c,0 3px 8px #0005}
+.tab.on{color:#fff;background:linear-gradient(135deg,#3b2f78,#2b3f66);box-shadow:0 1px 0 #0c0f1c,0 3px 10px #0006,inset 3px 0 var(--acc)}
+html:not(.fx) .tab,html:not(.fx) button.b{box-shadow:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.langs{display:flex;gap:6px}.langs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:6px 0;border-radius:8px;background:#1a2036;color:var(--mute);font:600 12px Bahnschrift;border:1px solid var(--line)}.langs button.on{color:#fff;border-color:var(--acc);background:#2d2760}
+header{display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);background:#0f1322cc;backdrop-filter:blur(8px)}
+.stat{all:unset;cursor:pointer;display:block;padding:8px 16px;border-radius:12px;background:linear-gradient(145deg,#1d2338,#151a2c);border:1px solid var(--line);box-shadow:0 6px 16px #0005;min-width:130px}
+.stat small{display:block;color:var(--mute);font-size:11.5px;white-space:nowrap}.stat b{display:block;font:600 18px Bahnschrift,sans-serif}.stat em{display:block;font-style:normal;color:var(--mute);font-size:11px;white-space:nowrap}.sp{flex:1}
+main{min-height:0;display:flex;flex-direction:column}
+.feed{flex:1;min-height:0;overflow:auto;padding:18px 22px}
+.dock{border-top:1px solid var(--line);background:linear-gradient(180deg,#151a2b,#10152366);backdrop-filter:blur(10px);padding:12px 22px 14px;box-shadow:0 -14px 40px #0006}
+button.b{background:linear-gradient(135deg,#a18cff,#7c6cff);color:#120d2b;border:0;border-radius:11px;padding:10px 22px;font:700 14px "Segoe UI";cursor:pointer;box-shadow:0 5px 0 var(--edge),0 10px 18px #0007;transition:transform .08s,box-shadow .08s}
+button.b:hover{filter:brightness(1.08)}button.b:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 3px 8px #0007}button.b:disabled{opacity:.5}
+button.g{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;font:13px "Segoe UI"}
+button.g:hover{border-color:var(--acc)}button.d{color:var(--bad)}button.g.on{border-color:var(--acc);color:var(--acc)}
+input,select,textarea{background:#0e1220;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:13px "Segoe UI"}textarea{resize:vertical}
+.refs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.slot{border:1px dashed var(--line);border-radius:12px;padding:6px 9px;min-width:130px;background:#0e1220;display:flex;flex-direction:column;gap:5px}.slot.over{border-color:var(--acc);background:#171a35}.slot.req{border-color:#6a5a34}
+.slot small{color:var(--mute);font-size:12px}.slot .it{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rt{position:relative;width:54px;height:54px;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--line)}.rt img,.rt video{width:100%;height:100%;object-fit:cover}.rt .ico{display:grid;place-items:center;height:100%;font-size:11px;color:var(--mute)}
+.rt button{position:absolute;right:1px;top:1px;background:#000b;color:#fff;border:0;border-radius:50%;width:17px;height:17px;line-height:15px;cursor:pointer;padding:0;font-size:12px}
+.add{display:flex;gap:5px}.add button{padding:3px 8px;font-size:12px}
+.pr{display:flex;gap:12px;align-items:stretch}:root{--pfs:17px}.pr textarea{flex:1;min-height:150px;font-size:var(--pfs);line-height:1.5;padding:10px 12px}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:120px}.pcol .b{flex:1}.fsz{display:flex;gap:6px}.fsz button{flex:1;padding:4px 0;font-weight:700}
+.at-m{color:#5eead4;background:rgba(45,212,191,.16);border-radius:4px;padding:0 3px;font-weight:600}.at-m.bad{color:#ff8e8e;background:rgba(255,107,107,.16)}
+.qrow{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{all:unset;cursor:pointer;padding:6px 14px;border-radius:10px;background:#1a2036;border:1px solid var(--line);color:var(--txt);font:600 13px Bahnschrift,"Segoe UI";box-shadow:0 3px 0 #0a0d18;transition:transform .08s}
+.pill:hover{border-color:var(--acc)}.pill.on{background:linear-gradient(135deg,#6f5bff,#3cc4b8);color:#fff;border-color:transparent;transform:translateY(2px);box-shadow:0 1px 0 #0a0d18}
+.pill.ghost{opacity:.35;cursor:not-allowed;text-decoration:line-through;box-shadow:none}
+.set{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:10px;align-items:flex-end;max-height:112px;overflow:auto}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:96px}.fld>span{color:var(--mute);font-size:12px}.fld.wide{flex:1;min-width:220px}.fld input[type=text],.fld input:not([type]){width:100%}
+.rg{display:flex;gap:8px;align-items:center}.rg input{accent-color:var(--acc);width:120px}.rg output{min-width:28px;font-family:Bahnschrift}.chk{display:flex;gap:6px;align-items:center;padding-bottom:7px}
+.mrow{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.mrow select{width:min(420px,45vw);min-height:34px;cursor:pointer}.mrow input{width:160px}
+.est{color:var(--warn);font-family:Bahnschrift;font-size:13px}.note{color:var(--mute);font-size:12.5px}
+.tilt{transform-style:preserve-3d;transition:transform .14s ease-out,border-color .15s;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));position:relative}
+html:not(.fx) .tilt{transform:none}
+.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),#ffffff26,transparent 70%);transition:opacity .2s}.tilt:hover::after{opacity:1}
+html:not(.fx) .tilt::after{display:none}
+.job{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 15px;background:linear-gradient(135deg,#1e2438,#181d2d);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;box-shadow:0 12px 28px #0005}
+.job .p{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70ch}.st{font-family:Bahnschrift}.st.err{color:var(--bad)}.st.ok{color:var(--acc2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.th{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#0a0d16;border:2px solid transparent;cursor:zoom-in;box-shadow:0 12px 26px #0006}.th:hover{border-color:#7164a8}
+.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}.tag{position:absolute;left:6px;top:6px;background:#000a;border-radius:6px;padding:1px 7px;font-size:12px}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}.flt{display:flex;gap:8px;margin-bottom:14px;align-items:center}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(640px,94vw);box-shadow:0 30px 90px #000a}dialog::backdrop{background:#050712c9;backdrop-filter:blur(5px)}
+.viewer{width:min(1120px,96vw);max-height:94vh;padding:0;overflow:hidden}.viewer-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);max-height:94vh}
+.viewer-media{display:grid;place-items:center;background:#090b12;min-height:320px;padding:12px;perspective:1100px}.viewer-media img,.viewer-media video{max-width:100%;max-height:86vh;object-fit:contain;border-radius:10px;box-shadow:0 20px 50px #000a}
+.viewer-info{padding:22px;overflow:auto}.prompt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto;padding:12px;background:#121624;border-radius:10px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.meta div{background:#141a28;padding:9px;border-radius:10px}.meta small{display:block;color:var(--mute)}.meta b{overflow-wrap:anywhere}
+.errtext{white-space:pre-wrap;overflow-wrap:anywhere;color:#ffd2d2;background:#321e29;border:1px solid #753b52;border-radius:8px;padding:10px;grid-column:1/-1}
+.empty{color:var(--mute);padding:26px 0;text-align:center}
+#err{position:fixed;left:220px;right:10px;top:72px;background:#4a1f1f;border:1px solid var(--bad);padding:8px 12px;border-radius:10px;z-index:99;display:none;white-space:pre-wrap}
+.acc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.acc div{background:#141a28;border-radius:12px;padding:10px 12px;border:1px solid var(--line)}.acc small{color:var(--mute);display:block}.acc b{font:600 18px Bahnschrift}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:500}td.n,th.n{text-align:right}
+.chat{display:flex;flex-direction:column;gap:12px}.msg{max-width:min(820px,92%);padding:12px 15px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 10px 24px #0005;border:1px solid var(--line)}
+.msg.u{align-self:flex-end;background:linear-gradient(135deg,#3a2f78,#2a3566)}.msg.a{align-self:flex-start;background:linear-gradient(135deg,#1e2438,#181d2d)}.msg.e{align-self:flex-start;background:#321e29;border-color:#753b52}
+.msg .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.msg .acts button{padding:4px 10px;font-size:12px}.msg small{display:block;color:var(--mute);margin-top:6px}
+.dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--acc);animation:dp 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dp{50%{transform:translateY(-5px);opacity:.4}}
+@media(max-width:900px){.viewer-wrap{grid-template-columns:1fr;overflow:auto}.acc{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.floor i,.cube,.dots i{animation:none}}
+.th.lc{cursor:pointer}.th.lc .ph{width:100%;height:100%;display:grid;place-items:center;font:700 46px Bahnschrift,sans-serif;color:var(--acc);background:linear-gradient(135deg,#1e2438,#141a2c)}
+.th .nm{position:absolute;left:0;right:0;bottom:0;padding:24px 10px 8px;background:linear-gradient(transparent,#000d);font-weight:600;overflow-wrap:anywhere}
+.th.sel{border-color:var(--acc2)}.th.sel::before{content:"\2713";position:absolute;right:6px;top:6px;z-index:2;background:var(--acc2);color:#05221f;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.chip{display:inline-flex;gap:6px;align-items:center;padding:3px 4px 3px 5px;border-radius:999px;background:#1a2036;border:1px solid var(--line);font-size:12.5px}
+.chip img{width:22px;height:22px;border-radius:50%;object-fit:cover}.chip button{all:unset;cursor:pointer;color:var(--mute);padding:0 6px}.chip button:hover{color:var(--bad)}
+#libd .fld{margin-bottom:12px}#libd select,#libd textarea{width:100%}#libd .rt{width:72px;height:72px}.errline{color:var(--bad);font-size:12.5px;min-height:18px;margin:6px 0 0}
+.at{display:flex;align-items:center;gap:0;background:#0e1220;border:1px solid var(--line);border-radius:8px}.at b{padding:0 2px 0 11px;color:var(--acc);font:700 16px Bahnschrift}.at input{border:0;background:transparent;flex:1;padding-left:3px;font-size:15px}.at input:focus{outline:none}.at:focus-within{border-color:var(--acc)}
+#libd .slot{padding:12px;min-height:120px;border-width:2px}#libd .slot .add{margin-top:4px}
+.ac{position:absolute;left:0;bottom:calc(100% + 6px);min-width:240px;max-width:420px;max-height:230px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px #000a;z-index:5;display:none}
+.ac div{padding:6px 12px;cursor:pointer;display:flex;gap:8px;align-items:center}.ac div.on,.ac div:hover{background:#262d44}.ac img{width:24px;height:24px;border-radius:50%;object-fit:cover}.ac b{color:var(--acc)}
+.libr{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.chip em{font-style:normal;color:var(--acc2);padding-right:6px}.chip.cap em,.chip.noslot em,.chip.noimg em{color:var(--warn)}.chip.cap,.chip.noslot,.chip.noimg{border-color:#6a5a34}
+.warnline{color:var(--warn);font-size:12.5px;flex-basis:100%}.libr .chk{padding:0}
+.projbox{margin:4px 0 8px}.projbox small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.prow{display:flex;gap:6px;margin-top:4px}.prow select{flex:1;min-width:0}.prow button{padding:4px 9px}
+#projd .fld{margin-bottom:10px}#projd textarea,#projd input{width:100%}.th .nm small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.hlw{position:relative;flex:1;display:flex;width:100%;box-sizing:border-box;background:#0e1220;border-radius:8px}.hlw textarea{flex:1;width:100%;box-sizing:border-box;background:transparent;position:relative;z-index:1;scrollbar-gutter:stable}.hlw.nodehl .hl,.hlw.nodehl textarea{padding:7px 9px}
+.hl{position:absolute;inset:0;padding:10px 12px;border:1px solid transparent;font-family:"Segoe UI";font-size:var(--pfs);line-height:1.5;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;color:transparent;pointer-events:none;scrollbar-gutter:stable;z-index:0}
+.hl mark{color:transparent;background:rgba(45,212,191,.24);box-shadow:0 0 0 1px rgba(45,212,191,.55);border-radius:4px}.hl mark.bad{background:rgba(255,107,107,.2);box-shadow:0 0 0 1px rgba(255,107,107,.6),inset 0 -2px 0 var(--bad)}
+.ntool{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:#10152399;flex-wrap:wrap}
+.ntool input[type=text]{width:200px}.ntool select{max-width:200px}.ntool .dirty{color:var(--warn);font-size:12px;min-width:10px}
+.nwrap{flex:1;min-height:0;display:flex}
+.ncat{width:200px;flex:none;border-right:1px solid var(--line);background:#10152399;padding:12px;overflow:auto}
+.ncat h4{margin:10px 0 8px;color:var(--mute);font:600 11px Bahnschrift,sans-serif;text-transform:uppercase;letter-spacing:.08em}.ncat h4:first-child{margin-top:0}
+.ci{display:flex;gap:9px;align-items:center;padding:9px 10px;border-radius:10px;background:#1a2036;border:1px solid var(--line);margin-bottom:8px;cursor:grab;user-select:none}.ci:hover{border-color:var(--acc)}.ci i{width:11px;height:11px;border-radius:50%;flex:none}
+.nvp{flex:1;position:relative;overflow:hidden;cursor:grab;touch-action:none;background-color:#000;background-image:radial-gradient(#4a50781a 1.3px,transparent 1.6px)}
+.nvp:active{cursor:grabbing}
+.nworld{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.nsvg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}#nsvg{pointer-events:auto}
+.ne{fill:none;stroke-width:3;opacity:.2}.nehit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}.nehit:hover{stroke:#ffffff33}.nehit.sel{stroke:#ffffff33;stroke-width:5}
+.nhint{position:absolute;left:12px;bottom:8px;color:var(--mute);font-size:12px;pointer-events:none;background:#0f1220aa;padding:2px 8px;border-radius:8px}
+.nd{position:absolute;display:flex;flex-direction:column;min-width:240px;min-height:160px;background:linear-gradient(160deg,#1f2640,#171c2e);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 30px #0007;font-size:13px;cursor:default;opacity:1;filter:none;transition:filter .12s ease}
+.nd:hover,.nd.sel,.nd.off:hover,.nd.off.sel{opacity:1;filter:brightness(1) saturate(1)}.nd.sel{border-color:var(--acc);box-shadow:0 0 0 2px #a18cff55,0 14px 30px #0007}.nd.off{opacity:1;filter:saturate(.55)}.nd.off .ndot{background:#777}.nd.run{border-color:var(--warn)}.nd.done{border-color:#2f8f86}.nd.error{border-color:var(--bad)}
+.nh{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:move;border-bottom:1px solid var(--line);background:#ffffff08;border-radius:13px 13px 0 0;font:600 13px Bahnschrift,"Segoe UI",sans-serif;user-select:none}.nh button{padding:1px 8px;font-size:12px}
+.ndot{width:9px;height:9px;border-radius:50%;background:#4a5070;flex:none}.nd.run .ndot{background:var(--warn);animation:dp 1s infinite}.nd.done .ndot{background:var(--acc2)}.nd.error .ndot{background:var(--bad)}
+.nports{display:grid;grid-template-columns:1fr 1fr;padding:6px 0 2px}
+.prw{position:relative;padding:3px 16px;color:var(--mute);font-size:12px}.prw.out{text-align:right}
+.pt{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--pc);border:2px solid #0f1220;cursor:crosshair;z-index:2}.pt.in{left:-8px}.pt.out{right:-8px}.pt:hover{transform:scale(1.4)}
+.nb{padding:4px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:80px;min-width:0;overflow:auto}.nb textarea,.nb select{width:100%}.nb textarea{resize:vertical}.nd .nports,.nd .nst,.nd .nres,.nd .nest{flex:none}
+.nr{position:absolute;right:0;bottom:0;width:18px;height:18px;z-index:6;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#a18cff 53%,#a18cff 63%,transparent 64%);border-radius:0 0 12px 0}
+.npar{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}.npar label{display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:11.5px}.npar label.cb{flex-direction:row;align-items:center;gap:6px;align-self:end;padding-bottom:6px}
+.nst{padding:0 12px 10px;font-size:12px;color:var(--warn)}.nst:empty{display:none}.nst.err{color:#ffd2d2;white-space:pre-wrap;overflow-wrap:anywhere;max-height:90px;overflow:auto}
+.ntxt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;background:#0e1220;border-radius:8px;padding:8px;font-size:12.5px}
+.rt.big{width:112px;height:112px}.nd.nt-igen .nres .rt.big{width:auto;height:auto;max-width:140px;max-height:220px;aspect-ratio:auto}.nd.nt-igen .nres .rt.big img{display:block;width:auto;height:auto;max-width:140px;max-height:220px;object-fit:contain}.nres .it{display:flex;gap:6px;flex-wrap:wrap}.nres button{margin-top:6px;padding:3px 9px;font-size:12px}
+.grp{position:absolute;pointer-events:none;border-radius:14px;border:2px solid color-mix(in srgb,var(--gc) 65%,transparent);background:color-mix(in srgb,var(--gc) 13%,transparent)}
+.grp.sel{box-shadow:0 0 0 2px #ffffff66}
+.gh{pointer-events:auto;display:flex;gap:6px;align-items:center;padding:6px 8px;cursor:move;border-radius:12px 12px 0 0;background:color-mix(in srgb,var(--gc) 50%,#10152e)}
+.gh input.gt{flex:0 1 220px;min-width:60px;background:transparent;border:1px solid transparent;font:700 15px Bahnschrift,"Segoe UI",sans-serif;color:#fff;padding:3px 6px}
+.gh input.gn{flex:1;min-width:60px;background:transparent;border:1px solid transparent;color:#ffffffcc;font-size:13px;padding:3px 6px}
+.gh input:hover,.gh input:focus{border-color:#ffffff55;background:#0003}
+.gh input.gc{width:28px;height:24px;padding:0;border:0;background:none;cursor:pointer;flex:none}
+.gh button{padding:1px 8px;font-size:12px}
+.gr{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;pointer-events:auto;background:linear-gradient(135deg,transparent 55%,color-mix(in srgb,var(--gc) 80%,#fff) 55%);border-radius:0 0 12px 0}
+.nbox{position:absolute;border:1px dashed var(--acc);background:#a18cff22;pointer-events:none;z-index:5}
+.nest{padding:6px 0 0;font-size:12px;color:var(--warn);border-top:1px dashed var(--line);margin-top:2px}.nest:empty{display:none}.nest small{display:block;color:var(--mute);font-weight:400}
+</style></head><body>
+<div class="floor"><i></i></div>
+<aside><div class="brand"><div class="cube"><b>M</b><b>A</b><b>I</b><b>M</b><b>A</b><b>I</b></div><span>MattAI <i>Studio</i></span></div>
+<div class="projbox"><small data-i="proj"></small><div class="prow"><select id="projSel"></select><button class="g" id="projEdit" title="⚙">⚙</button></div></div>
+<button class="tab on" data-t="image" data-i="photo"></button><button class="tab" data-t="video" data-i="video"></button><button class="tab" data-t="llm" data-i="llm"></button><button class="tab" data-t="nodes" data-i="nodes"></button><button class="tab" data-t="editor" data-i="editor"></button><button class="tab" data-t="lib" data-i="lib"></button><button class="tab" data-t="assets" data-i="assets"></button>
+<div class="sp"></div><div class="langs"><button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="sr">SR</button></div><button class="tab" id="setb" data-i="settings"></button></aside>
+<header>
+<button class="stat tilt" id="stA"><small data-i="avail"></small><b id="hAvail">—</b><em id="hSub"></em></button>
+<button class="stat tilt" id="stD"><small data-i="spent_day"></small><b id="hDay">—</b></button>
+<button class="stat tilt" id="stT"><small data-i="spent_total"></small><b id="hTot">—</b></button><div class="sp"></div>
+<button class="stat tilt" id="stK"><small data-i="account"></small><b id="hKey" style="font-size:15px">—</b></button></header>
+<main id="main"></main><div id="err"></div>
+
+<dialog id="pick"><h2 data-i="pick_title"></h2><div id="pickBody" class="grid" style="max-height:60vh;overflow:auto"></div><div class="row"><button class="g" id="pickX" data-i="close"></button></div></dialog>
+<dialog id="viewer" class="viewer"></dialog>
+<dialog id="libd"><h2 id="libT"></h2>
+<div class="fld"><span data-i="lib_type"></span><select id="libType"></select></div>
+<div class="fld"><span data-i="proj"></span><select id="libProj"></select></div>
+<div class="fld"><span data-i="lib_name"></span><div class="at"><b>@</b><input id="libName" maxlength="40" autocomplete="off" data-ph="lib_name_ph"></div></div>
+<div class="fld"><span data-i="lib_desc"></span><textarea id="libDesc" rows="4" data-ph="lib_desc_ph"></textarea></div>
+<div class="slot" id="libDz"><small data-i="lib_imgs"></small><div class="it" id="libImgs"></div><div class="add"><button class="b" id="libFile" data-i="lib_upload" style="padding:7px 14px;font-size:13px"></button><button class="g" id="libAsset" data-i="from_assets"></button></div><input type="file" id="libFi" accept="image/*" multiple hidden></div>
+<p class="errline" id="libMsg"></p>
+<div class="row"><button class="b" id="libSave" data-i="save_key"></button><button class="g d" id="libDel" data-i="del"></button><span class="sp"></span><button class="g" id="libX" data-i="close"></button></div></dialog>
+<dialog id="projd"><h2 id="projT"></h2>
+<div class="fld"><span data-i="proj_name"></span><input id="pjName" maxlength="40" data-ph="proj_name_ph"></div>
+<div class="fld"><span data-i="proj_style"></span><textarea id="pj_style" rows="3" data-ph="proj_style_ph"></textarea></div>
+<div class="fld"><span data-i="proj_camera"></span><textarea id="pj_camera" rows="3" data-ph="proj_camera_ph"></textarea></div>
+<div class="fld"><span data-i="proj_motion"></span><textarea id="pj_motion" rows="3" data-ph="proj_motion_ph"></textarea></div>
+<div class="fld"><span data-i="proj_extra"></span><textarea id="pj_extra" rows="3" data-ph="proj_extra_ph"></textarea></div>
+<p class="note" data-i="proj_hint"></p><p class="errline" id="pjMsg"></p>
+<div class="row"><button class="b" id="pjSave" data-i="save_key"></button><button class="g d" id="pjDel" data-i="del"></button><span class="sp"></span><button class="g" id="pjX" data-i="close"></button></div></dialog>
+<dialog id="elpick" style="width:min(820px,94vw)"><h2 data-i="llm_els"></h2><div id="elBody" style="max-height:60vh;overflow:auto"></div><div class="row"><button class="b" id="elX" data-i="lib_done"></button></div></dialog>
+<dialog id="accd"><div class="row" style="margin:0 0 6px;justify-content:space-between"><h2 style="margin:0" data-i="acc_title"></h2><span><button class="g" id="accR" data-i="refresh"></button> <button class="g" id="accX" data-i="close"></button></span></div><div id="accBody"></div></dialog>
+<dialog id="sets"><h2 data-i="set_title"></h2>
+<label class="note" data-i="key_label"></label><br><input id="kIn" style="width:100%;margin:4px 0 10px" data-ph="key_ph">
+<p class="note" data-i="key_note"></p>
+<label class="chk"><input type="checkbox" id="fxIn"><span data-i="fx3d"></span></label>
+<div class="row"><button class="b" id="sSave" data-i="save_key"></button><button class="g" id="sync" data-i="sync"></button><button class="g" id="sX" data-i="close"></button></div>
+<p class="note" id="syncMsg"></p></dialog>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s);
+const showErr=m=>{const e=$('#err');e.textContent=m;e.style.display='block';clearTimeout(showErr.t);showErr.t=setTimeout(()=>e.style.display='none',9000)};
+window.addEventListener('error',e=>showErr('JS: '+e.message));
+window.addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));
+
+/* ---------- i18n ---------- */
+const LANGS=['ru','en','sr'];let lang='ru';
+const L={
+photo:['Фото','Photo','Foto'],video:['Видео','Video','Video'],llm:['LLM · Промпты','LLM · Prompts','LLM · Promptovi'],assets:['Ассеты','Assets','Fajlovi'],settings:['Настройки / ключ','Settings / key','Podešavanja / ključ'],
+avail:['Доступно','Available','Dostupno'],spent_day:['Расход сегодня','Spent today','Potrošeno danas'],spent_total:['Расход всего','Spent total','Ukupna potrošnja'],account:['Аккаунт','Account','Nalog'],
+frozen:['заморожено','frozen','zamrznuto'],coupon:['купон','coupon','kupon'],no_key:['нет ключа','no key','nema ključa'],acc_err:['баланс недоступен','balance unavailable','balans nije dostupan'],
+prompt_ph:['Опишите, что сгенерировать…','Describe what to generate…','Opišite šta treba generisati…'],generate:['Сгенерировать','Generate','Generiši'],model:['Модель','Model','Model'],
+models_n:['{n} моделей','{n} models','{n} modela'],no_models:['Нет моделей этого типа. Добавьте ключ и обновите список в настройках.','No models of this type. Add a key and refresh the list in Settings.','Nema modela ovog tipa. Dodajte ključ i osvežite listu u podešavanjima.'],
+filter_ph:['Поиск модели…','Search models…','Pretraga modela…'],quality:['Качество','Quality','Kvalitet'],render_quality:['Качество рендера','Render quality','Kvalitet rendera'],
+q_none:['Качество этой модели выбирается автоматически','This model sets quality automatically','Ovaj model sam bira kvalitet'],q_unsup:['Эта модель не поддерживает такое качество','This model does not support this quality','Ovaj model ne podržava ovaj kvalitet'],
+price_avg:['Ср. цена ваших запусков: {p} ({n})','Avg cost of your runs: {p} ({n})','Prosečna cena vaših pokretanja: {p} ({n})'],price_none:['Цена появится после первой генерации','Price appears after the first run','Cena se prikazuje posle prvog generisanja'],
+aspect:['Формат кадра','Aspect ratio','Format kadra'],count:['Количество','Count','Broj'],duration:['Длительность, сек','Duration, sec','Trajanje, sek'],audio:['Звук','Audio','Zvuk'],neg:['Негативный промпт','Negative prompt','Negativni prompt'],
+ref_image:['Референс-изображение','Reference image','Referentna slika'],ref_images:['Референс-изображения','Reference images','Referentne slike'],ref_start:['Стартовый кадр','Start frame','Početni kadar'],ref_end:['Конечный кадр','End frame','Završni kadar'],ref_video:['Видео-референс','Reference video','Referentni video'],ref_audio:['Аудиодорожка','Audio track','Audio zapis'],
+required:['обязательно','required','obavezno'],many:['несколько','multiple','više'],drop:['перетащите файл или Ctrl+V','drop a file or press Ctrl+V','prevucite fajl ili Ctrl+V'],file:['Файл','File','Fajl'],from_assets:['Из ассетов','From assets','Iz fajlova'],remove:['Убрать','Remove','Ukloni'],
+st_start:['Старт','Starting','Početak'],st_prep:['Готовлю референсы','Preparing references','Priprema referenci'],st_submit:['Отправка','Submitting','Slanje'],st_queued:['В очереди','Queued','U redu'],st_running:['Генерируется','Generating','Generisanje'],st_download:['Скачивание','Downloading','Preuzimanje'],st_done:['Готово','Done','Gotovo'],st_error:['Ошибка','Error','Greška'],
+reserved:['резерв','reserved','rezervisano'],dismiss:['убрать','dismiss','ukloni'],feed_empty:['Здесь появятся ваши генерации. Введите промпт внизу и нажмите «Сгенерировать».','Your generations will appear here. Type a prompt below and press Generate.','Ovde će se pojaviti vaše generacije. Unesite prompt dole i pritisnite Generiši.'],
+e_no_key:['Сначала добавьте API-ключ Siray в настройках','Add your Siray API key in Settings first','Prvo dodajte Siray API ključ u podešavanjima'],e_no_task:['Siray не вернул task_id: {x}','Siray returned no task_id: {x}','Siray nije vratio task_id: {x}'],
+e_timeout:['Время ожидания истекло (30 мин)','Timed out (30 min)','Isteklo vreme čekanja (30 min)'],e_nourl:['Задача завершена, но ссылки результата нет: {x}','Task finished but no result link: {x}','Zadatak je završen ali nema linka rezultata: {x}'],
+e_ref_missing:['Референс не найден: {x}','Reference not found: {x}','Referenca nije pronađena: {x}'],e_empty:['Siray вернул пустой каталог','Siray returned an empty catalog','Siray je vratio prazan katalog'],e_http:['{x}','{x}','{x}'],
+e_prompt:['Введите промпт','Enter a prompt','Unesite prompt'],e_ref_req:['Добавьте референс: {x}','Add a reference: {x}','Dodajte referencu: {x}'],e_filetype:['Для поля «{x}» нужен другой тип файла','Field “{x}” needs a different file type','Polje „{x}“ traži drugi tip fajla'],e_single:['Это поле принимает один файл','This field takes a single file','Ovo polje prima jedan fajl'],e_json:['Поле «{x}»: нужен JSON','Field “{x}”: JSON required','Polje „{x}“: potreban je JSON'],e_noref_model:['Нет модели с подходящим полем референса','No model has a matching reference field','Nema modela sa odgovarajućim poljem reference'],
+all:['Все','All','Sve'],photos:['Фото','Photos','Fotografije'],videos:['Видео','Videos','Video'],assets_n:['{n} ассетов','{n} assets','{n} fajlova'],no_assets:['Ассетов нет','No assets','Nema fajlova'],
+v_title:['Детали генерации','Generation details','Detalji generisanja'],price:['Цена','Cost','Cena'],created:['Создано','Created','Kreirano'],gen_time:['Время генерации','Generation time','Vreme generisanja'],prompt:['Промпт','Prompt','Prompt'],
+download:['Скачать','Download','Preuzmi'],animate:['Анимировать','Animate','Animiraj'],add_ref:['Добавить в референсы','Add to references','Dodaj u reference'],del:['Удалить','Delete','Obriši'],del_confirm:['Удалить ассет и файл из папки?','Delete the asset and its file?','Obrisati fajl i unos?'],params:['Параметры запроса','Request parameters','Parametri zahteva'],close:['Закрыть','Close','Zatvori'],pick_title:['Выбрать из ассетов','Pick from assets','Izaberi iz fajlova'],sec:['сек.','sec','sek'],
+set_title:['Настройки','Settings','Podešavanja'],key_label:['API-ключ Siray','Siray API key','Siray API ključ'],key_ph:['вставьте API-ключ','paste API key','nalepite API ključ'],key_note:['Ключ хранится в config.json рядом с приложением. После сохранения обновите каталог моделей.','The key is stored in config.json next to the app. After saving, refresh the model catalog.','Ključ se čuva u config.json pored aplikacije. Posle čuvanja osvežite katalog modela.'],
+save_key:['Сохранить','Save','Sačuvaj'],sync:['Обновить список моделей','Refresh model list','Osveži listu modela'],fx3d:['3D-эффекты (наклон, глубина)','3D effects (tilt, depth)','3D efekti (nagib, dubina)'],
+sync_loading:['Загружаю каталог Siray…','Loading Siray catalog…','Učitavam Siray katalog…'],sync_done:['Готово: {n} моделей фото и видео','Done: {n} image and video models','Gotovo: {n} modela za slike i video'],sync_err:['Ошибка: {x}','Error: {x}','Greška: {x}'],
+acc_title:['Аккаунт и расходы','Account & spending','Nalog i potrošnja'],refresh:['Обновить','Refresh','Osveži'],acc_user:['Пользователь','User','Korisnik'],acc_bal:['Баланс','Balance','Balans'],acc_coupon:['Купоны','Coupons','Kuponi'],acc_avail:['Доступно','Available','Dostupno'],acc_frozen:['Заморожено (в работе)','Frozen (in progress)','Zamrznuto (u radu)'],
+sp_day:['За 24 часа','Last 24 h','Poslednja 24 h'],sp_week:['За 7 дней','Last 7 days','Poslednjih 7 dana'],sp_month:['За 30 дней','Last 30 days','Poslednjih 30 dana'],sp_total:['Всего','Total','Ukupno'],by_kind:['По типам','By type','Po tipu'],kind_image:['Фото','Photo','Foto'],kind_video:['Видео','Video','Video'],kind_llm:['LLM','LLM','LLM'],
+by_model:['По моделям','By model','Po modelu'],calls:['Запусков','Runs','Pokretanja'],avg:['Ср. цена','Avg cost','Prosek'],avg_time:['Ср. время','Avg time','Prosečno vreme'],owners:['Каталог по провайдерам','Catalog by provider','Katalog po provajderu'],
+acc_note:['Siray отдаёт баланс с точностью до цента. Цена генерации считается как разница баланса до и после (если параллельно шли другие задачи, берётся резерв суммы, помечается «≈»).','Siray reports balance to the cent. Generation cost is the balance difference before/after (if other jobs ran in parallel, the reserved amount is used and marked “≈”).','Siray prikazuje balans na cent tačno. Cena generisanja je razlika balansa pre/posle (ako su paralelno radili drugi zadaci, koristi se rezervisani iznos i označava sa „≈“).'],
+llm_model:['LLM-модель','LLM model','LLM model'],llm_mode:['Режим','Mode','Režim'],mode_image:['Промпт для фото','Image prompt','Prompt za sliku'],mode_video:['Промпт для видео','Video prompt','Prompt za video'],mode_free:['Свободный чат','Free chat','Slobodan čet'],llm_temp:['Креативность','Creativity','Kreativnost'],llm_system:['Системная инструкция','System instruction','Sistemska instrukcija'],
+llm_ph:['Опишите идею. Элементы из библиотеки вызываются через @ (например @Борис)…','Describe your idea. Call library elements with @ (e.g. @Boris)…','Opišite ideju. Elemente iz biblioteke zovite sa @ (npr. @Boris)…'],send:['Отправить','Send','Pošalji'],clear:['Очистить','Clear','Obriši'],copy:['Копировать','Copy','Kopiraj'],copied:['Скопировано','Copied','Kopirano'],to_photo:['→ в Фото','→ to Photo','→ u Foto'],to_video:['→ в Видео','→ to Video','→ u Video'],
+llm_empty:['Выберите модель и опишите идею. Готовый промпт можно одним нажатием отправить во вкладку Фото или Видео.','Pick a model and describe your idea. Send the finished prompt to the Photo or Video tab in one click.','Izaberite model i opišite ideju. Gotov prompt jednim klikom šaljete u Foto ili Video.'],llm_none:['LLM-моделей нет. Добавьте ключ и обновите список моделей.','No LLM models. Add a key and refresh the model list.','Nema LLM modela. Dodajte ključ i osvežite listu.'],tokens:['токенов','tokens','tokena'],
+lib:['Библиотека','Library','Biblioteka'],lib_add:['+ Добавить','+ Add','+ Dodaj'],lib_n:['{n} элементов','{n} elements','{n} elemenata'],lib_new:['Новый элемент','New element','Novi element'],lib_edit:['Элемент библиотеки','Library element','Element biblioteke'],
+lib_empty:['База пуста. Добавьте персонажей, локации и пропсы: дайте им имена и описание, затем подключайте в LLM.','The library is empty. Add characters, locations and props with names and descriptions, then attach them in the LLM tab.','Biblioteka je prazna. Dodajte likove, lokacije i rekvizite sa imenom i opisom, pa ih povežite u LLM kartici.'],
+lib_type:['Тип','Type','Tip'],lib_name:['Имя-тег (в промптах: @имя, без пробелов)','Tag name (used in prompts as @name, no spaces)','Ime-tag (u promptovima: @ime, bez razmaka)'],lib_name_ph:['Борис','Boris','Boris'],
+lib_desc:['Описание: внешность, особенности','Description: appearance, key traits','Opis: izgled, osobine'],lib_desc_ph:['Возраст, лицо, одежда, цвета, материалы — всё, что должно оставаться неизменным','Age, face, clothes, colors, materials — anything that must stay consistent','Godine, lice, odeća, boje, materijali — sve što mora ostati isto'],
+lib_upload:['Загрузить с компьютера','Upload from computer','Otpremi sa računara'],lib_imgs:['Изображения (референсы)','Images (references)','Slike (reference)'],lib_done:['Готово','Done','Gotovo'],lib_del_confirm:['Удалить элемент из библиотеки? Файлы изображений останутся на диске.','Delete this element? Image files stay on disk.','Obrisati element? Fajlovi slika ostaju na disku.'],
+lt_character:['Персонаж','Character','Lik'],lt_location:['Локация','Location','Lokacija'],lt_prop:['Проп','Prop','Rekvizit'],lts_character:['Персонажи','Characters','Likovi'],lts_location:['Локации','Locations','Lokacije'],lts_prop:['Пропсы','Props','Rekviziti'],
+llm_els:['Элементы из библиотеки','Library elements','Elementi iz biblioteke'],llm_els_add:['+ Из библиотеки','+ From library','+ Iz biblioteke'],llm_els_none:['не выбраны','none selected','nisu izabrani'],llm_els_mode:['Как упоминать','How to mention','Kako pominjati'],llm_mode_desc:['Имя + описание','Name + description','Ime + opis'],llm_mode_name:['Только имя','Name only','Samo ime'],
+lib_pick_empty:['В библиотеке пока пусто — добавьте элементы во вкладке «Библиотека».','The library is empty — add elements in the Library tab.','Biblioteka je prazna — dodajte elemente u kartici Biblioteka.'],
+lib_free:['Без проекта: {n}','Unassigned: {n}','Bez projekta: {n}'],lib_move_all:['Добавить все в «{x}»','Add all to “{x}”','Dodaj sve u „{x}“'],lib_move_skipped:['{n} элементов не перенесены: такие имена уже есть в проекте','{n} elements were not moved: the names already exist in the project','{n} elemenata nije premešteno: imena već postoje u projektu'],
+aspect_q:['Формат кадра','Aspect ratio','Format kadra'],asp_unsup:['Эта модель не поддерживает такой формат','This model does not support this ratio','Ovaj model ne podržava ovaj format'],
+proj:['Проект','Project','Projekat'],proj_all:['Все проекты','All projects','Svi projekti'],proj_new:['+ Новый проект','+ New project','+ Novi projekat'],proj_none:['без проекта','no project','bez projekta'],proj_shared:['Без проекта','No project','Bez projekta'],
+proj_edit_t:['Проект и его правила','Project and its rules','Projekat i njegova pravila'],proj_new_t:['Новый проект','New project','Novi projekat'],proj_name:['Название проекта','Project name','Naziv projekta'],proj_name_ph:['Например: Борис и Инга','e.g. Boris and Inga','npr. Boris i Inga'],
+proj_style:['Визуальный стиль','Visual style','Vizuelni stil'],proj_style_ph:['3D Pixar, мягкий свет, гипертрофированные пропорции, сочные цвета…','3D Pixar, soft light, exaggerated proportions, rich colors…','3D Pixar, meko svetlo, preterane proporcije, bogate boje…'],
+proj_camera:['Камеры','Cameras','Kamere'],proj_camera_ph:['Широкий угол 24 мм, низкая точка, плавные наезды…','Wide 24mm, low angle, slow push-ins…','Širok ugao 24 mm, niska tačka, spori nalet…'],
+proj_motion:['Анимация / движение','Animation / motion','Animacija / kretanje'],proj_motion_ph:['Преувеличенная пластика, сквош и стретч, 24 к/с…','Exaggerated acting, squash and stretch, 24 fps…','Preterana gluma, squash and stretch, 24 fps…'],
+proj_extra:['Прочие правила и запреты','Other rules and restrictions','Ostala pravila i zabrane'],proj_extra_ph:['Без текста в кадре, без реализма, герои всегда в своих костюмах…','No on-screen text, no realism, heroes always in their outfits…','Bez teksta u kadru, bez realizma, junaci uvek u svojim kostimima…'],
+proj_hint:['Правила автоматически добавляются в запросы к LLM. В «Фото» и «Видео» их можно добавить галочкой под промптом. Библиотека и ассеты показываются для выбранного проекта.','Rules are added to LLM requests automatically. In Photo and Video you can add them with the checkbox under the prompt. The library and assets are filtered by the selected project.','Pravila se automatski dodaju u zahteve ka LLM-u. U Foto i Video ih možete dodati kvačicom ispod prompta. Biblioteka i fajlovi se filtriraju po izabranom projektu.'],
+proj_del_confirm:['Удалить проект? Элементы и ассеты останутся, просто станут «без проекта».','Delete the project? Elements and assets stay, they just become unassigned.','Obrisati projekat? Elementi i fajlovi ostaju, samo bez projekta.'],
+proj_apply:['Добавлять правила проекта «{x}» в промпт','Append rules of project “{x}” to the prompt','Dodaj pravila projekta „{x}“ u prompt'],
+llm_proj_on:['Проект «{x}»: правила стиля, камеры и анимации добавляются в запрос к LLM.','Project “{x}”: style, camera and animation rules are added to the LLM request.','Projekat „{x}“: pravila stila, kamere i animacije dodaju se u zahtev ka LLM-u.'],llm_proj_off:['Проект не выбран: правила не применяются.','No project selected: no rules applied.','Projekat nije izabran: pravila se ne primenjuju.'],
+e_proj_name:['Введите название проекта','Enter a project name','Unesite naziv projekta'],e_proj_dup:['Проект «{x}» уже существует','Project “{x}” already exists','Projekat „{x}“ već postoji'],e_proj_missing:['Проект не найден','Project not found','Projekat nije pronađen'],
+lib_st_unknown:['нет такого элемента в библиотеке. Есть: {x}','no such element in the library. Available: {x}','nema takvog elementa u biblioteci. Postoje: {x}'],lib_st_empty:['нет такого элемента (библиотека пуста)','no such element (the library is empty)','nema takvog elementa (biblioteka je prazna)'],
+lib_refs:['Референсы из библиотеки:','Library references:','Reference iz biblioteke:'],lib_tag:['Подписывать в промпте (@имя → имя (image N))','Label in prompt (@name → name (image N))','Oznaka u promptu (@ime → ime (image N))'],
+lib_st_ok:['прикреплён как референс','attached as a reference','priložen kao referenca'],lib_st_noimg:['у элемента нет картинки','the element has no image','element nema sliku'],lib_st_cap:['не поместился: у модели ограничено число референсов','did not fit: the model limits the number of references','nije stao: model ograničava broj referenci'],lib_st_noslot:['у этой модели нет поля референсов, выберите модель i2i / edit / ref','this model has no reference field, pick an i2i / edit / ref model','ovaj model nema polje za reference, izaberite i2i / edit / ref model'],
+e_net:['Нет связи с локальным сервером. Окно run.bat должно оставаться открытым, а страница должна быть открыта по адресу из этого окна (вида http://127.0.0.1:порт), а не как файл. Перезапустите run.bat и обновите страницу.','No connection to the local server. Keep the run.bat window open and open the page at the address shown in that window (like http://127.0.0.1:port), not as a file. Restart run.bat and reload the page.','Nema veze sa lokalnim serverom. Prozor run.bat mora ostati otvoren, a stranica se otvara na adresi iz tog prozora (npr. http://127.0.0.1:port), ne kao fajl. Ponovo pokrenite run.bat i osvežite stranicu.'],e_empty_file:['Файл пустой','The file is empty','Fajl je prazan'],
+e_lib_name:['Введите имя элемента','Enter an element name','Unesite ime elementa'],e_lib_type:['Неверный тип элемента','Invalid element type','Neispravan tip elementa'],e_lib_dup:['Имя «{x}» уже занято в этом проекте','The name “{x}” is already taken in this project','Ime „{x}“ je već zauzeto u ovom projektu'],e_lib_missing:['Элемент не найден','Element not found','Element nije pronađen']
+};
+const t=(k,v)=>{const a=L[k];let s=a?(a[LANGS.indexOf(lang)]||a[1]):k;return v?s.replace(/\{(\w+)\}/g,(_,n)=>v[n]==null?'':v[n]):s};
+const J=async(u,m,b,signal)=>{const r=await fetch(u,{method:m||'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,signal});let d={};try{d=await r.json()}catch(e){}
+ if(!r.ok){const x=d.detail||d.error||('HTTP '+r.status);throw new Error(d.code&&L['e_'+d.code]?t('e_'+d.code,{x}):(typeof x==='string'?x:JSON.stringify(x)))}return d};
+const usd=n=>n==null?'—':'$'+Number(n).toFixed(Number(n)>0&&Number(n)<0.1?3:2);
+const when=s=>s?new Date(Number(s)*1000).toLocaleString(lang==='ru'?'ru-RU':lang==='sr'?'sr-RS':'en-GB'):'—';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={models:[],assets:[],jobs:[],stats:{models:{}},llm:[],owners:{}},tab='image',flt='all',sig='',F=null,lastModel={},pending=null,autoSynced=false,QP=null,FX=true;
+const LLM={msgs:[],mode:'image',model:'',temp:0.8,busy:false,els:[],elmode:'desc',sys:{
+ image:'You are an expert prompt engineer for text-to-image models. Turn the user\'s idea into ONE rich, ready-to-paste prompt in English: subject, composition, camera/lens, lighting, color palette, style, mood, quality keywords. Output only the prompt, then on a new line "Negative: ..." with a short negative prompt. No preamble, no explanations.',
+ video:'You are an expert prompt engineer for text-to-video models. Turn the user\'s idea into ONE ready-to-paste prompt in English: subject and action beats in order, camera movement, shot size, lighting, style, pacing, atmosphere, optional sound description. Output only the prompt, no preamble, no explanations.',
+ free:''}};
+
+/* ---------- schema helpers ---------- */
+const typ=p=>{let x=p.type;if(Array.isArray(x))x=x.find(y=>y!=='null');if(!x&&p.anyOf){const a=p.anyOf.find(y=>y.type&&y.type!=='null');x=a&&a.type}return x||'string'};
+const isRef=(k,p)=>!p.enum&&['string','array'].includes(typ(p))&&(/(?:^|_)(?:image|images|video|videos|audio|audios)(?:_|$)/i.test(k)||/^(?:first|last|start|end)_frame(?:_|$)/i.test(k)||/^(?:init|input|reference|style)_images?$/i.test(k)||/^(?:reference|style)_image_urls?$/i.test(k));
+const refKind=k=>/video/i.test(k)?'video':/audio|voice|lip.?sync/i.test(k)?'audio':'image';
+const refLabel=(k,sl)=>{const kd=refKind(k);if(kd==='video')return t('ref_video');if(kd==='audio')return t('ref_audio');if(/end|last/i.test(k))return t('ref_end');if(/start|first|init/i.test(k))return t('ref_start');return t(sl&&sl.multi?'ref_images':'ref_image')};
+const LBL={aspect_ratio:'aspect',n:'count',duration:'duration',generate_audio:'audio',audio:'audio',audio_enable:'audio',negative_prompt:'neg',size:'quality',resolution:'quality',quality:'render_quality'};
+const label=k=>LBL[k]?t(LBL[k]):k.replace(/_/g,' ');
+const sizeTier=v=>{const s=String(v).toUpperCase();if(/^\dK$/.test(s))return s;const m=s.match(/^(\d{3,5})[X×](\d{3,5})$/);if(!m)return null;const e=Math.max(+m[1],+m[2]);return e<=1536?'1K':e<=2560?'2K':e<=3584?'3K':'4K'};
+const ratioOf=v=>{const m=String(v).match(/^(\d{3,5})[x×](\d{3,5})$/i);if(!m)return null;let a=+m[1],b=+m[2],x=a,y=b;while(y){[x,y]=[y,x%y]}return `${a/x}:${b/x}`};
+const qTier=v=>{const s=String(v).toUpperCase();if(/^\d(\.\d)?K$/.test(s))return s.replace('.0','');if(ratioOf(v))return sizeTier(v);const p=s.match(/^(\d{3,4})P$/);if(p){const n=+p[1];return n<=540?'SD':n<=720?'1K':n<=1440?'2K':'4K'}if(s==='HD')return '1K';if(/^(FULL ?HD|FHD)$/.test(s))return '2K';if(s==='UHD')return '4K';return null};
+const qLabel=v=>{const s=String(v),tr=qTier(v),p=s.match(/^(\d{3,4})p$/i);if(p)return tr&&tr!=='SD'?`${tr} · ${p[1]}p`:`${p[1]}p`;if(/^\d(\.\d)?K$/i.test(s))return s.toUpperCase();return s};
+const RANK={SD:0,'1K':1,'2K':2,'3K':3,'4K':4};
+const SKIP=new Set(['prompt']);
+
+/* ---------- generator composer ---------- */
+function renderGen(){
+ const kind=tab,list=S.models.filter(m=>m.kind===kind);
+ $('#main').innerHTML=`<div class="feed" id="feed"></div><div class="dock"><div class="refs" id="refs"></div><div class="libr" id="libr"></div><div class="libr" id="projr"></div>
+  <div class="pr" style="position:relative"><div class="ac" id="gac"></div><textarea id="prompt" placeholder="${esc(t('prompt_ph'))}"></textarea><div class="pcol"><button class="b" id="go">${t('generate')}</button><div class="fsz"><button class="g" id="fsm" title="A−">A−</button><button class="g" id="fsp" title="A+">A+</button></div></div></div>
+  <div class="qrow"><span class="note"><b>${t('quality')}</b></span><div class="pills" id="pills"></div><span class="sp"></span><span class="est" id="ph"></span></div>
+  <div class="qrow"><span class="note"><b>${t('aspect_q')}</b></span><div class="pills" id="apills"></div></div>
+  <div class="mrow"><label class="note" for="mi">${t('model')}</label><select id="mi"></select><input id="mf" placeholder="${esc(t('filter_ph'))}"><span class="sp"></span><span class="note" id="mc"></span></div>
+  <div class="set" id="set"></div></div>`;
+ F={list,kind,m:null,refs:{},ctl:{},slots:{}};
+ fillModels();
+ const first=pickFirst(list,kind);
+ $('#mi').onchange=()=>{const m=F.list.find(x=>x.name===$('#mi').value);if(m&&m!==F.m)setModel(m)};
+ $('#mf').oninput=fillModels;$('#go').onclick=generate;acBind($('#prompt'),$('#gac'));hlBind($('#prompt'));bindPfs();$('#prompt').addEventListener('input',drawLibRow);
+ if(first)setModel(first);else{$('#refs').style.display='none';$('#pills').innerHTML=`<span class="note">${t('no_models')}</span>`}
+ if(pending){if(pending.ref&&F.m){const k=Object.keys(F.slots).find(k=>F.slots[k].kind===pending.ref.kind&&!/end|last/.test(k));if(k)F.refs[k]=[pending.ref];drawRefs()}if(pending.prompt){$('#prompt').value=pending.prompt;drawLibRow()}}
+ pending=null;renderFeed()}
+const pickFirst=(list,kind)=>list.find(m=>m.name===lastModel[kind])||(kind==='image'&&list.find(m=>/nano-banana-2-t2i|seedream-4\.5-t2i$/.test(m.endpoint)))||(kind==='video'&&list.find(m=>/seedance-2\.5-t2v$/.test(m.endpoint)))||list[0];
+function fillModels(){const sel=$('#mi'),q=($('#mf')?$('#mf').value:'').toLowerCase(),cur=F.m?F.m.name:sel.value;sel.innerHTML='';
+ const groups={};F.list.filter(m=>!q||m.name.toLowerCase().includes(q)).forEach(m=>(groups[m.name.split('/')[0]]=groups[m.name.split('/')[0]]||[]).push(m));
+ for(const g of Object.keys(groups).sort()){const og=document.createElement('optgroup');og.label=g;groups[g].forEach(m=>og.append(new Option(m.name.slice(g.length+1)||m.name,m.name)));sel.append(og)}
+ if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;$('#mc').textContent=t('models_n',{n:F.list.length})}
+function updateModels(){if(!F||!$('#mi'))return;F.list=S.models.filter(m=>m.kind===tab);if(!F.m&&F.list.length){fillModels();setModel(pickFirst(F.list,tab));return}fillModels()}
+
+function bindQuality(sel,values){const box=$('#pills');
+ const opts=values.map(v=>({v:String(v),tr:qTier(v),label:qLabel(v)})),have=new Set(opts.map(o=>o.tr));
+ const items=[...opts,...['1K','2K','4K'].filter(x=>!have.has(x)&&opts.some(o=>o.tr)).map(x=>({ghost:true,tr:x,label:x}))].map((o,i)=>({...o,i})).sort((a,b)=>((RANK[a.tr]??9)-(RANK[b.tr]??9))||a.i-b.i);
+ const draw=()=>{box.innerHTML='';items.forEach(o=>{const b=document.createElement('button');b.className='pill'+(o.ghost?' ghost':'')+(!o.ghost&&String(sel.value)===o.v?' on':'');b.textContent=o.label;
+  if(o.ghost){b.title=t('q_unsup');b.disabled=true}else b.onclick=()=>{sel.value=o.v;sel.dispatchEvent(new Event('change'));if(['1K','2K','4K'].includes(o.tr)){QP=o.tr;J('/api/config','POST',{qpref:QP}).catch(()=>{})}draw()};box.append(b)})};
+ const want=opts.find(o=>o.tr&&o.tr===QP)||[...opts].filter(o=>o.tr&&QP&&RANK[o.tr]<=RANK[QP]).sort((a,b)=>RANK[b.tr]-RANK[a.tr])[0];
+ if(want){sel.value=want.v;sel.dispatchEvent(new Event('change'))}draw();sel.addEventListener('change',draw)}
+
+function setModel(m,hydrated=false,restoreRefs={}){F.m=m;lastModel[F.kind]=m.name;$('#mi').value=m.name;F.refs=restoreRefs;F.ctl={};F.slots={};F.sizeMode=null;F.ratioSel=null;$('#pills').innerHTML='';
+ const props=m.schema.properties||{},req=m.schema.required||[];
+ for(const k in props){if(isRef(k,props[k])){const kind=refKind(k),frame=/start|end|first|last|frame/i.test(k)&&k!=='frame_images';F.slots[k]={kind,multi:typ(props[k])==='array'||(kind==='image'&&!frame),apiMulti:typ(props[k])==='array',req:req.includes(k)}}}
+ const dims=props.size&&props.size.enum?props.size.enum.filter(v=>ratioOf(v)):[];
+ const qkey=dims.length?'size':['size','resolution','image_size','quality'].find(k=>props[k]&&props[k].enum);
+ const box=$('#set');box.innerHTML='';
+ for(const k in props){const p=props[k];if(SKIP.has(k)||F.slots[k]||k===qkey)continue;
+  const ty=typ(p),w=document.createElement('div');w.className='fld';let el;
+  if(p.enum){el=document.createElement('select');p.enum.forEach(o=>el.add(new Option(o,o)));el.value=p.default!=null?p.default:p.enum[0]}
+  else if(ty==='boolean'){w.className='chk';el=document.createElement('input');el.type='checkbox';el.checked=!!p.default;const l=document.createElement('label');l.style.cssText='display:flex;gap:6px;align-items:center';l.append(el,label(k));w.append(l)}
+  else if((ty==='integer'||ty==='number')&&p.minimum!=null&&p.maximum!=null&&(p.maximum-p.minimum)<=60){const r=document.createElement('div');r.className='rg';el=document.createElement('input');Object.assign(el,{type:'range',min:p.minimum,max:p.maximum,step:p.multipleOf||(ty==='integer'?1:0.01),value:p.default!=null?p.default:p.minimum});const o=document.createElement('output');o.textContent=el.value;el.oninput=()=>o.textContent=el.value;r.append(el,o);w.append(Object.assign(document.createElement('span'),{textContent:label(k)}),r)}
+  else if(ty==='integer'||ty==='number'){el=document.createElement('input');el.type='number';if(p.minimum!=null)el.min=p.minimum;if(p.maximum!=null)el.max=p.maximum;el.step=ty==='integer'?1:'any';if(p.default!=null)el.value=p.default}
+  else{el=document.createElement('input');el.type='text';if(p.default!=null&&typeof p.default!=='object')el.value=p.default;if(ty!=='string')el.placeholder='JSON';if(/negative|style|preset/.test(k))w.className='fld wide'}
+  if(p.description)w.title=p.description;
+  if(!w.contains(el)){w.prepend(Object.assign(document.createElement('span'),{textContent:label(k)}));w.append(el)}
+  F.ctl[k]={p,el,t:ty};box.append(w)}
+ if(dims.length){
+  const sp=props.size,tier=document.createElement('select'),tiers=[...new Set(dims.map(sizeTier))];tiers.forEach(v=>tier.add(new Option(v,v)));
+  const rc=F.ctl.aspect_ratio,ratio=rc&&rc.el?rc.el:document.createElement('select');
+  if(!rc){const rw=document.createElement('div');rw.className='fld';rw.append(Object.assign(document.createElement('span'),{textContent:t('aspect')}),ratio);box.append(rw)}
+  F.ratioSel=ratio;const ratiosFor=x=>[...new Set(dims.filter(v=>!x||sizeTier(v)===x).map(ratioOf).filter(Boolean))];
+  const cur=dims.find(v=>v===sp.default)||dims[0];tier.value=sizeTier(cur);F.sizeMode={value:cur};
+  const sync=()=>{const allowed=ratiosFor(tier.value),old=ratio.value;ratio.innerHTML='';allowed.forEach(v=>ratio.add(new Option(v,v)));ratio.value=allowed.includes(old)?old:(allowed.includes(ratioOf(cur))?ratioOf(cur):allowed[0]);
+   F.sizeMode.value=dims.find(v=>sizeTier(v)===tier.value&&ratioOf(v)===ratio.value)||dims.find(v=>sizeTier(v)===tier.value)||dims[0]};
+  tier.onchange=sync;ratio.onchange=sync;sync();F.ctl.size={p:sp,el:tier,t:'string'};bindQuality(tier,tiers);
+ }else if(qkey){const p=props[qkey],sel=document.createElement('select');p.enum.forEach(o=>sel.add(new Option(o,o)));sel.value=p.default!=null?p.default:p.enum[0];F.ctl[qkey]={p,el:sel,t:'string'};bindQuality(sel,p.enum)}
+ else $('#pills').innerHTML=`<span class="note">${t('q_none')}</span>`;
+ drawRefs();drawAspect();hint();if(!hydrated&&!m._schemaLoaded)loadModelOptions(m)}
+/* quick 16:9 / 9:16 buttons that drive whatever aspect control the model has (aspect select, size list, width+height, image_size enum) */
+const parseRatio=v=>{const s=String(v),m=s.match(/(\d{1,2})\s*[:x×\/_-]\s*(\d{1,2})(?!\d)/i);if(!m)return null;let a=+m[1],b=+m[2];if(!a||!b)return null;
+ if(/portrait|vertical/i.test(s)&&a>b)[a,b]=[b,a];if(/landscape|horizontal/i.test(s)&&a<b)[a,b]=[b,a];let x=a,y=b;while(y){[x,y]=[y,x%y]}return `${a/x}:${b/x}`};
+const asp=v=>ratioOf(v)||parseRatio(v);
+function aspectAdapters(){const ad=[],seen=new Set(),sels=[];
+ for(const k in F.ctl){const e=F.ctl[k].el;if(e&&e.tagName==='SELECT')sels.push(e)}if(F.ratioSel)sels.push(F.ratioSel);
+ sels.forEach(el=>{if(seen.has(el))return;seen.add(el);if(![...el.options].some(o=>asp(o.value)))return;
+  ad.push({el,ev:'change',has:r=>[...el.options].some(o=>asp(o.value)===r),cur:()=>asp(el.value),
+   set:r=>{const os=[...el.options].filter(o=>asp(o.value)===r);if(!os.length)return;const ct=qTier(el.value),o=os.find(x=>ct&&qTier(x.value)===ct)||os[0];el.value=o.value;el.dispatchEvent(new Event('change'))}})});
+ const w=F.ctl.width,h=F.ctl.height,isN=c=>c&&(c.el.type==='number'||c.el.type==='range');
+ if(isN(w)&&isN(h))ad.push({el:w.el,el2:h.el,ev:'input',has:()=>true,
+  cur:()=>{const W=+w.el.value,H=+h.el.value;if(!W||!H)return null;const q=W/H;return Math.abs(q-16/9)<.03?'16:9':Math.abs(q-9/16)<.03?'9:16':null},
+  set:r=>{const [a,b]=r.split(':').map(Number),num=(c,d)=>+c.el.value||+c.p.default||d,step=Math.max(+w.p.multipleOf||8,+h.p.multipleOf||8),mx=c=>c.p.maximum!=null?+c.p.maximum:1e9,mn=c=>c.p.minimum!=null?+c.p.minimum:0;
+   let nw=Math.sqrt(num(w,1024)*num(h,1024)*a/b),nh=nw*b/a;if(nw>mx(w)){nw=mx(w);nh=nw*b/a}if(nh>mx(h)){nh=mx(h);nw=nh*a/b}
+   const rd=(v,c)=>Math.min(mx(c),Math.max(mn(c),Math.round(v/step)*step));w.el.value=rd(nw,w);h.el.value=rd(nh,h);w.el.dispatchEvent(new Event('input'));h.el.dispatchEvent(new Event('input'))}});
+ return ad}
+function drawAspect(){const box=$('#apills');if(!box||!F||!F.m)return;const ad=aspectAdapters();box.innerHTML='';
+ [['16:9','▭ 16:9'],['9:16','▯ 9:16']].forEach(([r,lab])=>{const ok=ad.some(a=>a.has(r)),on=ad.some(a=>a.cur()===r),b=document.createElement('button');
+  b.className='pill'+(ok?'':' ghost')+(on?' on':'');b.textContent=lab;
+  if(!ok){b.disabled=true;b.title=t('asp_unsup')}else b.onclick=()=>{ad.filter(a=>a.has(r)).forEach(a=>a.set(r));drawAspect()};box.append(b)});
+ ad.forEach(a=>[a.el,a.el2].filter(Boolean).forEach(el=>{if(!el.__asp){el.__asp=1;el.addEventListener(a.ev,drawAspect)}}))}
+function hint(){const el=$('#ph');if(!el||!F||!F.m)return;const s=S.stats.models[F.m.name];el.textContent=s&&s.avg!=null?t('price_avg',{p:usd(s.avg),n:s.n}):t('price_none')}
+
+async function loadModelOptions(m){
+ try{const d=await J('/api/model-options?model='+encodeURIComponent(m.endpoint));if(!F||F.m!==m)return;
+  const oldS=m.schema||{properties:{},required:[]},oldP=oldS.properties||{},docP=(d.schema&&d.schema.properties)||{};
+  if(Object.keys(docP).length){const props={...docP},hasImg=Object.entries(props).some(([k,p])=>isRef(k,p)&&refKind(k)==='image');
+   if(!hasImg&&d.schema.source!=='spec')for(const [k,p] of Object.entries(oldP))if(isRef(k,p)&&refKind(k)==='image')props[k]=p;
+   for(const k of ['aspect_ratio','n','duration'])if(!props[k]&&oldP[k]&&!/^(size|resolution)$/.test(k))props[k]=oldP[k];
+   const required=[...new Set([...(d.schema.required||[]),...(oldS.required||[]).filter(k=>k==='prompt'&&props[k])])];
+   m.schema={properties:props,required};m._schemaLoaded=true;const refs=F.refs,pr=$('#prompt').value;setModel(m,true,refs);$('#prompt').value=pr;return}
+  m._schemaLoaded=true}catch(e){}}
+
+function drawRefs(){drawLibRow();drawProjRow();const box=$('#refs');box.innerHTML='';const ks=Object.keys(F.slots);if(!ks.length){box.style.display='none';return}box.style.display='flex';
+ ks.forEach(k=>{const sl=F.slots[k],items=F.refs[k]||[],d=document.createElement('div');d.className='slot tilt'+(sl.req?' req':'');
+  d.innerHTML=`<small>${esc(refLabel(k,sl))}${sl.req?' · '+t('required'):''}${sl.multi?' · '+t('many'):''}</small><div class="it"></div><div class="add"><button class="g" data-a="f">${t('file')}</button><button class="g" data-a="a">${t('from_assets')}</button></div>`;
+  const it=$('.it',d);
+  items.forEach((r,i)=>{const x=document.createElement('div');x.className='rt';x.innerHTML=(r.kind==='video'?`<video src="${r.url}" muted></video>`:r.kind==='audio'?'<span class="ico">audio</span>':`<img src="${r.url}">`)+`<button title="${esc(t('remove'))}">×</button>`;$('button',x).onclick=()=>{F.refs[k].splice(i,1);drawRefs()};it.append(x)});
+  if(!items.length)it.append(Object.assign(document.createElement('small'),{textContent:t('drop')}));
+  const fi=document.createElement('input');fi.type='file';fi.hidden=true;fi.multiple=sl.multi;fi.accept=sl.kind+'/*';fi.onchange=()=>addFiles(k,[...fi.files]);d.append(fi);
+  $('[data-a=f]',d).onclick=()=>fi.click();$('[data-a=a]',d).onclick=()=>openPick(k);
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');addFiles(k,[...e.dataTransfer.files])};box.append(d)})}
+function putRef(k,r){const sl=F.slots[k];if(!sl)return;if(!sl.multi)F.refs[k]=[r];else(F.refs[k]=F.refs[k]||[]).push(r)}
+async function addFiles(k,files){const sl=F.slots[k];if(!sl)return;for(const f of files){const kd=f.type.startsWith('video')?'video':f.type.startsWith('audio')?'audio':'image';
+  if(kd!==sl.kind){showErr(t('e_filetype',{x:refLabel(k,sl)}));continue}if(!sl.multi&&(F.refs[k]||[]).length){showErr(t('e_single'));continue}
+  try{const r=await fetch('/api/ref?name='+encodeURIComponent(f.name),{method:'POST',body:f});const d=await r.json();putRef(k,{t:'ref',file:d.file,url:d.url,kind:kd})}catch(e){showErr(e.message)}}drawRefs()}
+document.addEventListener('paste',e=>{if(!F||tab==='assets'||tab==='llm'||tab==='lib'||tab==='nodes')return;const fs=[...(e.clipboardData?e.clipboardData.files:[])];if(!fs.length)return;
+ const k=Object.keys(F.slots).find(k=>F.slots[k].kind==='image'&&(F.slots[k].multi||!(F.refs[k]||[]).length))||Object.keys(F.slots).find(k=>F.slots[k].kind==='image');if(k){e.preventDefault();addFiles(k,fs)}});
+let pickKey=null;
+function openPick(k){pickKey=k;const kd=F.slots[k].kind,Ls=S.assets.filter(a=>a.kind===kd);
+ $('#pickBody').innerHTML=Ls.length?Ls.map(a=>`<div class="th tilt" data-id="${a.id}">${thumb(a)}</div>`).join(''):`<div class="empty">${t('no_assets')}</div>`;
+ $('#pickBody').querySelectorAll('.th').forEach(x=>x.onclick=()=>{const a=S.assets.find(y=>y.id===x.dataset.id);putRef(pickKey,{t:'asset',file:a.file,url:'/assets/'+a.file,kind:a.kind});$('#pick').close();drawRefs()});$('#pick').showModal()}
+$('#pickX').onclick=()=>$('#pick').close();
+
+function collect(){const m=F.m,params={},refs={},multi={};const pr=$('#prompt').value.trim(),plan=libPlan(pr);
+ if(pr)params.prompt=libPrompt(pr,plan)+projSuffix(m.kind);else if((m.schema.required||[]).includes('prompt'))throw new Error(t('e_prompt'));
+ for(const k in F.ctl){const {p,el,t:ty}=F.ctl[k];let v;if(k==='size'&&F.sizeMode){params[k]=F.sizeMode.value;continue}
+  if(el.type==='checkbox')v=el.checked;else if(el.type==='range')v=Number(el.value);else if(p.enum)v=(typeof p.enum[0]==='number')?Number(el.value):el.value;
+  else if(ty==='integer'||ty==='number')v=el.value===''?undefined:Number(el.value);
+  else{const s=el.value.trim();if(s==='')v=undefined;else if(ty==='string')v=s;else{try{v=JSON.parse(s)}catch(e){throw new Error(t('e_json',{x:label(k)}))}}}
+  if(v!==undefined)params[k]=v}
+ for(const k in F.slots){const it=(F.refs[k]||[]).concat(plan.slot===k?plan.items:[]);if(it.length){refs[k]=it.map(r=>({t:r.t,file:r.file}));multi[k]=F.slots[k].apiMulti||it.length>1}else if(F.slots[k].req)throw new Error(t('e_ref_req',{x:refLabel(k,F.slots[k])}))}
+ return{m,params,refs,multi,shown:pr}}
+async function generate(){const b=$('#go');try{b.disabled=true;const {m,params,refs,multi,shown}=collect();await J('/api/generate','POST',{endpoint:m.endpoint,kind:m.kind,model:m.name,params,refs,multi,shown_prompt:shown,project:apId()});refresh()}catch(e){showErr(e.message)}finally{b.disabled=false}}
+const jobErr=j=>j.error_code&&L['e_'+j.error_code]?t('e_'+j.error_code,{x:j.error}):j.error;
+function renderFeed(){const b=$('#feed');if(!b)return;const js=S.jobs.filter(j=>j.kind===tab).reverse(),as=S.assets.filter(a=>a.kind===tab).slice(0,60);
+ b.innerHTML=js.map(j=>{const c=j.cost!=null?' · '+(j.cost_approx?'≈':'')+usd(j.cost):(j.est&&!j.done?' · ≈'+usd(j.est)+' '+t('reserved'):'');
+  return `<div class="job tilt"><div><b>${esc(j.model)}</b></div><div class="st ${j.error?'err':j.status==='done'?'ok':''}">${esc(t('st_'+j.status))}${c}</div><div class="p">${esc(j.prompt)}</div><div>${j.done?`<button class="g" data-dis="${j.id}">${t('dismiss')}</button>`:''}</div>${j.error?`<div class="errtext">${esc(jobErr(j))}</div>`:''}</div>`}).join('')+
+ (as.length?`<div class="grid">${as.map(a=>`<div class="th tilt" data-id="${a.id}">${thumb(a)}</div>`).join('')}</div>`:`<div class="empty">${t('feed_empty')}</div>`);
+ b.querySelectorAll('[data-dis]').forEach(x=>x.onclick=async()=>{await J('/api/jobs/'+x.dataset.dis+'/dismiss','POST',{});refresh()});
+ b.querySelectorAll('.th').forEach(x=>x.onclick=()=>{const a=S.assets.find(y=>y.id===x.dataset.id);if(a)openViewer(a)})}
+
+/* ---------- assets & viewer ---------- */
+const thumb=a=>a.kind==='video'?`<video src="/assets/${a.file}" muted preload="metadata"></video>`:`<img loading="lazy" src="/assets/${a.file}">`;
+function renderAssets(){const Ls=S.assets.filter(a=>(flt==='all'||a.kind===flt)&&(!apId()||a.project===apId()));
+ $('#main').innerHTML=`<div class="feed"><div class="flt">${[['all','all'],['image','photos'],['video','videos']].map(([k,i])=>`<button class="g ${flt===k?'on':''}" data-f="${k}">${t(i)}</button>`).join('')}<span class="note">${t('assets_n',{n:Ls.length})}</span></div>
+ <div class="grid">${Ls.map(x=>`<div class="th tilt" data-id="${x.id}">${thumb(x)}<span class="tag">${t(x.kind==='video'?'video':'photo')}</span></div>`).join('')||`<div class="empty">${t('no_assets')}</div>`}</div></div>`;
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{flt=b.dataset.f;renderAssets()});
+ document.querySelectorAll('.th').forEach(x=>x.onclick=()=>{const a=S.assets.find(y=>y.id===x.dataset.id);if(a)openViewer(a)})}
+function useAsReference(a,target){const usable=S.models.filter(m=>m.kind===target&&Object.entries(m.schema.properties||{}).some(([k,p])=>isRef(k,p)&&refKind(k)===a.kind));
+ const model=usable.find(m=>m.name===lastModel[target])||usable.find(m=>/seedance-2\.5-i2v$/.test(m.endpoint))||usable[0];if(!model){showErr(t('e_noref_model'));return}
+ pending={ref:{t:'asset',file:a.file,url:'/assets/'+a.file,kind:a.kind}};lastModel[target]=model.name;setTab(target)}
+function openViewer(a){const d=$('#viewer'),src='/assets/'+encodeURIComponent(a.file);
+ const meta=`<div class="meta"><div><small>${t('model')}</small><b>${esc(a.model||'—')}</b></div><div><small>${t('price')}</small><b>${a.cost_approx?'≈':''}${usd(a.cost)}</b></div><div><small>${t('created')}</small><b>${esc(when(a.created))}</b></div><div><small>${t('gen_time')}</small><b>${a.duration_seconds==null?'—':esc(a.duration_seconds+' '+t('sec'))}</b></div></div>`;
+ d.innerHTML=`<div class="viewer-wrap"><div class="viewer-media">${a.kind==='video'?`<video src="${src}" controls autoplay></video>`:`<img class="tilt" src="${src}">`}</div><section class="viewer-info"><div class="row" style="justify-content:space-between;margin:0 0 14px"><h2 style="margin:0">${t('v_title')}</h2><button class="g" id="vc">${t('close')}</button></div>${meta}<small class="note">${t('prompt')}</small><div class="prompt">${esc(a.prompt||'—')}</div>
+ <div class="row" style="margin:10px 0 0"><small class="note">${t('proj')}</small><select id="vproj"><option value="">${esc(t('proj_none'))}</option>${projs().map(p=>`<option value="${p.id}" ${a.project===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+ <div class="row"><a class="b" style="text-decoration:none;padding:9px 16px;border-radius:11px;color:#120d2b;background:linear-gradient(135deg,#a18cff,#7c6cff);font-weight:700" href="${src}" download="${esc(a.file)}">${t('download')}</a>${a.kind==='image'?`<button class="g" id="va">${t('animate')}</button>`:''}<button class="g" id="vr">${t('add_ref')}</button><button class="g d" id="vd">${t('del')}</button></div>
+ <details style="margin-top:14px"><summary class="note">${t('params')}</summary><pre class="prompt">${esc(JSON.stringify(a.params||{},null,2))}</pre></details></section></div>`;
+ d.showModal();$('#vproj').onchange=async e=>{try{await J('/api/asset-project','POST',{id:a.id,project:e.target.value});a.project=e.target.value;await refresh(true)}catch(x){showErr(x.message)}};$('#vc').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};
+ const va=$('#va');if(va)va.onclick=()=>{d.close();useAsReference(a,'video')};$('#vr').onclick=()=>{d.close();useAsReference(a,a.kind==='video'?'video':'image')};
+ $('#vd').onclick=async()=>{if(confirm(t('del_confirm'))){d.close();await J('/api/assets/'+a.id,'DELETE');refresh()}}}
+
+/* ---------- LLM tab ---------- */
+function renderLLM(){const ms=S.llm||[];if(!LLM.model||!ms.includes(LLM.model))LLM.model=ms.find(x=>/gpt-5\.4-mini|gpt-4\.1-mini|gemini-2\.5-flash$|deepseek-v4-flash/.test(x))||ms[0]||'';
+ $('#main').innerHTML=`<div class="feed"><div class="chat" id="chat"></div></div><div class="dock">
+  <div class="mrow" style="margin-top:0"><label class="note">${t('llm_model')}</label><select id="lm" style="width:min(340px,40vw)">${ms.map(x=>`<option ${x===LLM.model?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  <label class="note">${t('llm_mode')}</label><select id="lmode"><option value="image">${t('mode_image')}</option><option value="video">${t('mode_video')}</option><option value="free">${t('mode_free')}</option></select>
+  <label class="note">${t('llm_temp')}</label><span class="rg"><input type="range" id="lt" min="0" max="1.5" step="0.1" value="${LLM.temp}"><output id="lto">${LLM.temp}</output></span><span class="sp"></span><button class="g" id="lclr">${t('clear')}</button></div>
+  <div class="note" id="lprojn" style="margin-top:8px"></div><div class="mrow"><label class="note">${t('llm_els')}</label><span class="chips" id="lchips"></span><button class="g" id="lelb">${t('llm_els_add')}</button><span class="sp"></span><label class="note">${t('llm_els_mode')}</label><select id="lelm" style="width:auto"><option value="desc">${t('llm_mode_desc')}</option><option value="name">${t('llm_mode_name')}</option></select></div>
+  <details style="margin-top:8px"><summary class="note">${t('llm_system')}</summary><textarea id="lsys" rows="3" style="width:100%;margin-top:6px"></textarea></details>
+  <div class="pr" style="margin-top:10px;position:relative"><div class="ac" id="lac"></div><textarea id="lin" placeholder="${esc(t('llm_ph'))}"></textarea><div class="pcol"><button class="b" id="lsend">${t('send')}</button><div class="fsz"><button class="g" id="fsm" title="A−">A−</button><button class="g" id="fsp" title="A+">A+</button></div></div></div></div>`;
+ $('#lmode').value=LLM.mode;$('#lsys').value=LLM.sys[LLM.mode];
+ $('#lprojn').textContent=curProj()?t('llm_proj_on',{x:curProj().name}):t('llm_proj_off');$('#lelb').onclick=()=>{drawElPick();$('#elpick').showModal()};$('#lelm').value=LLM.elmode;$('#lelm').onchange=e=>LLM.elmode=e.target.value;drawChips();
+ $('#lm').onchange=e=>LLM.model=e.target.value;$('#lt').oninput=e=>{LLM.temp=+e.target.value;$('#lto').textContent=e.target.value};
+ $('#lmode').onchange=e=>{LLM.sys[LLM.mode]=$('#lsys').value;LLM.mode=e.target.value;$('#lsys').value=LLM.sys[LLM.mode]};$('#lsys').oninput=e=>LLM.sys[LLM.mode]=e.target.value;
+ $('#lclr').onclick=()=>{LLM.msgs=[];drawChat()};$('#lsend').onclick=sendLLM;$('#lin').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();sendLLM()}};acBind($('#lin'),$('#lac'));hlBind($('#lin'));bindPfs();drawChat()}
+function drawChat(){const c=$('#chat');if(!c)return;
+ c.innerHTML=(LLM.msgs.length||LLM.busy?'':`<div class="empty">${ms0()}</div>`)+LLM.msgs.map((m,i)=>m.r==='a'?`<div class="msg a tilt">${hlHtml(m.c,'span','at-m')}<small>${m.model?esc(m.model):''}${m.secs!=null?' · '+m.secs+' '+t('sec'):''}${m.tok?' · '+m.tok+' '+t('tokens'):''}${m.cost!=null?' · '+usd(m.cost):''}</small><div class="acts"><button class="g" data-c="${i}">${t('copy')}</button><button class="g" data-p="${i}" data-to="image">${t('to_photo')}</button><button class="g" data-p="${i}" data-to="video">${t('to_video')}</button></div></div>`:m.r==='e'?`<div class="msg e">${esc(m.c)}</div>`:`<div class="msg u tilt">${hlHtml(m.c,'span','at-m')}</div>`).join('')+(LLM.busy?'<div class="msg a"><span class="dots"><i></i><i></i><i></i></span></div>':'');
+ c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(promptOnly(LLM.msgs[b.dataset.c].c));b.textContent=t('copied')});
+ c.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pending={prompt:promptOnly(LLM.msgs[b.dataset.p].c)};setTab(b.dataset.to)});
+ const f=c.parentElement;f.scrollTop=f.scrollHeight}
+const ms0=()=>(S.llm||[]).length?t('llm_empty'):t('llm_none');
+const promptOnly=s=>s.replace(/\n+\s*Negative:[\s\S]*$/i,'').trim();
+async function sendLLM(){const inp=$('#lin'),txt=inp.value.trim();if(!txt||LLM.busy)return;if(!LLM.model){showErr(t('llm_none'));return}
+ LLM.msgs.push({r:'u',c:txt});inp.value='';if(inp._hl)inp._hl();LLM.busy=true;drawChat();
+ const sys=(LLM.sys[LLM.mode].trim()+projectBlock()+elementsBlock(LLM.msgs.filter(m=>m.r==='u').map(m=>m.c).join(' '))).trim(),messages=[...(sys?[{role:'system',content:sys}]:[]),...LLM.msgs.filter(m=>m.r!=='e').map(m=>({role:m.r==='u'?'user':'assistant',content:m.c}))];
+ try{const d=await J('/api/llm/chat','POST',{model:LLM.model,messages,temperature:LLM.temp});LLM.msgs.push({r:'a',c:d.text||'—',model:LLM.model,secs:d.secs,tok:d.usage&&d.usage.total_tokens,cost:d.cost})}
+ catch(e){LLM.msgs.push({r:'e',c:e.message})}finally{LLM.busy=false;drawChat();refresh()}}
+
+/* ---------- projects: folders with their own rules ---------- */
+let AP='',projCur=null,pjApply=false;
+const projs=()=>S.projects||[],curProj=()=>projs().find(p=>p.id===AP),apId=()=>curProj()?AP:'';
+const pjName=id=>{const p=projs().find(x=>x.id===id);return p?p.name:''};
+const pjSmall=e=>(!apId()&&e.project&&pjName(e.project))?`<small>${esc(pjName(e.project))}</small>`:'';
+const scopeEls=()=>libEls().filter(e=>!apId()||e.project===apId());
+const projRules=(p,kind)=>{const r=[];if(p.style)r.push(['Visual style',p.style]);if(p.camera)r.push(['Camera',p.camera]);if(p.motion&&kind!=='image')r.push(['Animation / motion',p.motion]);if(p.extra)r.push(['Other rules',p.extra]);return r};
+function projectBlock(){const p=curProj();if(!p)return'';const r=projRules(p,LLM.mode==='image'?'image':'video');if(!r.length)return'';
+ return `\n\nPROJECT "${p.name}": STYLE BIBLE. Follow these rules in every prompt you write and never contradict them:\n`+r.map(([k,v])=>`- ${k}: ${v.replace(/\s+/g,' ')}`).join('\n')}
+function projSuffix(kind){const p=curProj();if(!p||!pjApply)return'';const r=projRules(p,kind);return r.length?'\n\n'+r.map(([k,v])=>`${k}: ${v.replace(/\s+/g,' ').trim().replace(/[.\s]+$/,'')}.`).join(' '):''}
+function drawProjSel(){const sel=$('#projSel');if(!sel)return;sel.innerHTML=`<option value="">${esc(t('proj_all'))}</option>`+projs().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')+`<option value="__new">${esc(t('proj_new'))}</option>`;sel.value=apId()}
+function setProject(id){AP=id;LLM.els=[];J('/api/config','POST',{active_project:id}).catch(()=>{});drawProjSel();render()}
+function drawProjRow(){const box=$('#projr'),p=curProj();if(!box)return;if(!p||!projRules(p,'video').length){box.style.display='none';return}
+ box.style.display='flex';box.innerHTML=`<label class="chk"><input type="checkbox" id="pjApply" ${pjApply?'checked':''}><span class="note">${esc(t('proj_apply',{x:p.name}))}</span></label>`;$('#pjApply').onchange=e=>pjApply=e.target.checked}
+function openProj(p){projCur=p;$('#pjMsg').textContent='';$('#projT').textContent=t(p?'proj_edit_t':'proj_new_t');$('#pjName').value=p?p.name:'';
+ ['style','camera','motion','extra'].forEach(k=>$('#pj_'+k).value=p&&p[k]?p[k]:'');$('#pjDel').style.display=p?'':'none';$('#projd').showModal()}
+$('#projSel').onchange=e=>{if(e.target.value==='__new'){drawProjSel();openProj(null)}else setProject(e.target.value)};
+$('#projEdit').onclick=()=>openProj(curProj()||null);$('#pjX').onclick=()=>$('#projd').close();
+$('#pjSave').onclick=async()=>{try{const b={id:projCur&&projCur.id,name:$('#pjName').value};['style','camera','motion','extra'].forEach(k=>b[k]=$('#pj_'+k).value);
+ const r=await J('/api/projects','POST',b);$('#projd').close();await refresh(true);if(!projCur)setProject(r.id);else{drawProjSel();render()}}catch(e){$('#pjMsg').textContent=e.message}};
+$('#pjDel').onclick=async()=>{if(!projCur||!confirm(t('proj_del_confirm')))return;try{await J('/api/projects/'+projCur.id,'DELETE');if(AP===projCur.id)AP='';$('#projd').close();await refresh(true);drawProjSel();render()}catch(e){$('#pjMsg').textContent=e.message}};
+
+/* ---------- library: characters / locations / props ---------- */
+const LTYPES=['character','location','prop'];let libFlt='all',libCur=null,libImgs=[];
+const libEls=()=>S.library||[];
+const libImg=i=>(i.t==='asset'?'/assets/':'/refs/')+encodeURIComponent(i.file);
+const libCard=(e,extra='')=>{const im=e.images&&e.images[0];return `<div class="th lc tilt ${extra}" data-id="${e.id}">${im?`<img loading="lazy" src="${libImg(im)}">`:`<div class="ph">${esc(e.name.slice(0,1).toUpperCase())}</div>`}<span class="tag">${t('lt_'+e.type)}</span><span class="nm">@${esc(e.name)}${pjSmall(e)}</span></div>`};
+let libShowFree=false;
+function renderLib(){const ap=apId(),free=libEls().filter(e=>!e.project);if(!ap||!free.length)libShowFree=false;const Ls=(libShowFree?free:scopeEls()).filter(e=>libFlt==='all'||e.type===libFlt);
+ $('#main').innerHTML=`<div class="feed"><div class="flt"><button class="g ${libFlt==='all'?'on':''}" data-lf="all">${t('all')}</button>${LTYPES.map(k=>`<button class="g ${libFlt===k?'on':''}" data-lf="${k}">${t('lts_'+k)}</button>`).join('')}<span class="note">${t('lib_n',{n:Ls.length})}</span><span class="sp"></span>${ap&&free.length?`<button class="g ${libShowFree?'on':''}" id="libFree">${t('lib_free',{n:free.length})}</button>`:''}${libShowFree?`<button class="g" id="libMoveAll">${esc(t('lib_move_all',{x:pjName(ap)}))}</button>`:''}<button class="b" id="libNew">${t('lib_add')}</button></div>
+ <div class="grid">${Ls.map(e=>libCard(e)).join('')||`<div class="empty">${t('lib_empty')}</div>`}</div></div>`;
+ document.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{libFlt=b.dataset.lf;renderLib()});
+ $('#libNew').onclick=()=>openLib(null);
+ if($('#libFree'))$('#libFree').onclick=()=>{libShowFree=!libShowFree;renderLib()};
+ if($('#libMoveAll'))$('#libMoveAll').onclick=async()=>{try{const r=await J('/api/library-move','POST',{project:ap});libShowFree=false;await refresh(true);if(r.skipped)showErr(t('lib_move_skipped',{n:r.skipped}))}catch(e){showErr(e.message)}};
+ document.querySelectorAll('.th.lc').forEach(x=>x.onclick=()=>openLib(libEls().find(e=>e.id===x.dataset.id)))}
+function openLib(e){libCur=e||null;libImgs=e?e.images.map(x=>({...x})):[];$('#libMsg').textContent='';
+ $('#libT').textContent=t(e?'lib_edit':'lib_new');
+ $('#libType').innerHTML=LTYPES.map(k=>`<option value="${k}">${t('lt_'+k)}</option>`).join('');
+ $('#libType').value=e?e.type:(LTYPES.includes(libFlt)?libFlt:'character');
+ $('#libName').value=e?e.name:'';$('#libDesc').value=e&&e.desc?e.desc:'';
+ $('#libProj').innerHTML=`<option value="">${esc(t('proj_shared'))}</option>`+projs().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('#libProj').value=e?(e.project||apId()):apId();
+ $('#libDel').style.display=e?'':'none';drawLibImgs();$('#libd').showModal()}
+function drawLibImgs(){const box=$('#libImgs');box.innerHTML='';
+ libImgs.forEach((im,i)=>{const x=document.createElement('div');x.className='rt';x.innerHTML=`<img src="${libImg(im)}"><button title="${esc(t('remove'))}">×</button>`;$('button',x).onclick=()=>{libImgs.splice(i,1);drawLibImgs()};box.append(x)});
+ if(!libImgs.length)box.append(Object.assign(document.createElement('small'),{textContent:t('drop')}))}
+const netMsg=e=>e instanceof TypeError?t('e_net'):e.message;
+const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)});
+async function libAddFiles(files){$('#libMsg').textContent='';for(const f of files){if(!f.type.startsWith('image')){$('#libMsg').textContent=t('e_filetype',{x:t('lib_imgs')});continue}
+  try{const d=await J('/api/ref-json','POST',{name:f.name,data:await fileB64(f)});libImgs.push({t:'ref',file:d.file});drawLibImgs()}catch(e){$('#libMsg').textContent=netMsg(e)}}drawLibImgs()}
+function pickAsset(kind,cb){const Ls=S.assets.filter(a=>a.kind===kind);
+ $('#pickBody').innerHTML=Ls.length?Ls.map(a=>`<div class="th tilt" data-id="${a.id}">${thumb(a)}</div>`).join(''):`<div class="empty">${t('no_assets')}</div>`;
+ $('#pickBody').querySelectorAll('.th').forEach(x=>x.onclick=()=>{const a=S.assets.find(y=>y.id===x.dataset.id);$('#pick').close();if(a)cb(a)});$('#pick').showModal()}
+$('#libName').oninput=e=>{const v=e.target.value.replace(/^@+/,'').replace(/\s+/g,'_').replace(/[^\p{L}\p{N}_.-]/gu,'');if(v!==e.target.value)e.target.value=v};
+$('#libFile').onclick=()=>$('#libFi').click();
+{const dz=$('#libDz');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');libAddFiles([...e.dataTransfer.files])}}
+$('#libd').addEventListener('paste',e=>{const fs=[...(e.clipboardData?e.clipboardData.files:[])];if(fs.length){e.preventDefault();libAddFiles(fs)}});
+$('#libFi').onchange=e=>{libAddFiles([...e.target.files]);e.target.value=''};
+$('#libAsset').onclick=()=>pickAsset('image',a=>{libImgs.push({t:'asset',file:a.file});drawLibImgs()});
+$('#libX').onclick=()=>$('#libd').close();
+$('#libSave').onclick=async()=>{try{await J('/api/library','POST',{id:libCur&&libCur.id,type:$('#libType').value,project:$('#libProj').value,name:$('#libName').value,desc:$('#libDesc').value,images:libImgs});$('#libd').close();await refresh(true)}catch(e){$('#libMsg').textContent=netMsg(e)}};
+$('#libDel').onclick=async()=>{if(!libCur||!confirm(t('lib_del_confirm')))return;try{await J('/api/library/'+libCur.id,'DELETE');$('#libd').close();await refresh(true)}catch(e){$('#libMsg').textContent=netMsg(e)}};
+/* library elements inside the LLM tab */
+function drawElPick(){const els=scopeEls();
+ $('#elBody').innerHTML=els.length?LTYPES.map(k=>{const g=els.filter(e=>e.type===k);return g.length?`<p class="note" style="margin:10px 0 6px"><b>${t('lts_'+k)}</b></p><div class="grid">${g.map(e=>libCard(e,LLM.els.includes(e.id)?'sel':'')).join('')}</div>`:''}).join(''):`<div class="empty">${t('lib_pick_empty')}</div>`;
+ $('#elBody').querySelectorAll('.th.lc').forEach(x=>x.onclick=()=>{const id=x.dataset.id,i=LLM.els.indexOf(id);if(i<0)LLM.els.push(id);else LLM.els.splice(i,1);drawElPick();drawChips()})}
+function drawChips(){const box=$('#lchips');if(!box)return;LLM.els=LLM.els.filter(id=>libEls().some(e=>e.id===id));
+ box.innerHTML=LLM.els.length?'':`<span class="note">${t('llm_els_none')}</span>`;
+ LLM.els.forEach(id=>{const e=libEls().find(x=>x.id===id),im=e.images[0],c=document.createElement('span');c.className='chip';
+  c.innerHTML=(im?`<img src="${libImg(im)}">`:'')+`<span>@${esc(e.name)}</span><button title="${esc(t('remove'))}">×</button>`;
+  $('button',c).onclick=()=>{LLM.els=LLM.els.filter(x=>x!==id);drawChips()};box.append(c)})}
+$('#elX').onclick=()=>$('#elpick').close();
+const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const stripExt=n=>n.replace(/\.(png|jpe?g|webp|gif|bmp)$/i,'');
+const dispName=e=>stripExt(e.name).replace(/_/g,' ');
+/* finds @mentions of library elements: case-insensitive, "_" may be a space, file extension optional, trailing punctuation allowed */
+function findMentions(text){text=String(text||'');const cand=[],taken=[],found=[];
+ scopeEls().forEach(e=>{const vs=new Set();[e.name,stripExt(e.name)].forEach(n=>{if(!n)return;vs.add(n);vs.add(n.replace(/_/g,' '));vs.add(n.replace(/[_-]/g,''))});vs.forEach(v=>v&&cand.push([v,e]))});
+ cand.sort((a,b)=>b[0].length-a[0].length);
+ for(const [v,e] of cand){const re=new RegExp('(?<![\\p{L}\\p{N}])@'+escRe(v).replace(/ /g,'[ _]')+'(?![\\p{L}\\p{N}_-])','giu');
+  for(const m of text.matchAll(re)){const a=m.index,b=a+m[0].length;if(taken.some(([x,y])=>a<y&&b>x))continue;taken.push([a,b]);found.push({e,a,b})}}
+ return found.sort((x,y)=>x.a-y.a)}
+function unknownMentions(text,found){const out=[];for(const m of String(text||'').matchAll(/(?<![\p{L}\p{N}])@([\p{L}\p{N}_.-]+)/gu)){const a=m.index,b=a+m[0].length;if(found.some(f=>a<f.b&&b>f.a))continue;const n=m[1].replace(/[.\-]+$/,'');if(n)out.push(n)}return [...new Set(out)]}
+const mentioned=txt=>[...new Set(findMentions(txt).map(f=>f.e.id))];
+function elementsBlock(text){const ids=[...new Set([...LLM.els,...mentioned(text||'')])],els=ids.map(id=>libEls().find(x=>x.id===id)).filter(Boolean);if(!els.length)return'';
+ const list=els.map(e=>`- [${e.type}] @${e.name}${e.desc?' — '+e.desc.replace(/\s+/g,' '):''}`).join('\n');
+ const common='These elements are referred to by @handles. In the prompt, write each element exactly as its @handle, including the @ sign and the exact spelling (never translate, shorten or rename it). The user may also use the @handles in their message. Use only the elements that fit the user\'s idea and do not invent other named characters, locations or props. Keep each element visually consistent with its description.';
+ const how=LLM.elmode==='name'?'Do NOT describe their appearance in the prompt: the generator receives reference images for them, so use only the @handles.':'On the first mention of an element, put a brief visual descriptor taken from its description in parentheses right after the @handle; afterwards use the @handle alone.';
+ return '\n\nPROJECT LIBRARY (named elements, @handle first):\n'+list+'\n'+common+' '+how}
+/* @-autocomplete (LLM input and the Photo/Video prompt) */
+function acBind(ta,box){let list=[],idx=0;
+ const hide=()=>{box.style.display='none';list=[]};
+ const pick=k=>{const e=list[k];if(!e)return;const pos=ta.selectionStart,before=ta.value.slice(0,pos).replace(/@([\p{L}\p{N}_.-]*)$/u,'@'+e.name+' ');
+  ta.value=before+ta.value.slice(pos);ta.selectionStart=ta.selectionEnd=before.length;hide();ta.dispatchEvent(new Event('input'));ta.focus()};
+ const upd=()=>{const m=ta.value.slice(0,ta.selectionStart).match(/(?:^|\s)@([\p{L}\p{N}_.-]*)$/u);if(!m){hide();return}
+  const q=m[1].toLowerCase();list=scopeEls().filter(e=>e.name.toLowerCase().includes(q)).slice(0,8);if(!list.length){hide();return}
+  idx=Math.min(idx,list.length-1);
+  box.innerHTML=list.map((e,k)=>`<div class="${k===idx?'on':''}" data-k="${k}">${e.images[0]?`<img src="${libImg(e.images[0])}">`:''}<b>@${esc(e.name)}</b><small class="note">${t('lt_'+e.type)}</small></div>`).join('');box.style.display='block';
+  box.querySelectorAll('[data-k]').forEach(d=>d.onmousedown=ev=>{ev.preventDefault();pick(+d.dataset.k)})};
+ ta.addEventListener('input',upd);ta.addEventListener('click',upd);ta.addEventListener('blur',hide);
+ ta.addEventListener('keydown',e=>{if(!list.length||box.style.display==='none')return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();idx=(idx+(e.key==='ArrowDown'?1:list.length-1))%list.length;upd()}
+  else if((e.key==='Enter'||e.key==='Tab')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();pick(idx)}
+  else if(e.key==='Escape'){e.preventDefault();hide()}})}
+
+/* highlights @name inside a textarea (overlay under a transparent textarea) */
+let PFS=17;
+function setPfs(n,nosave){PFS=Math.max(13,Math.min(30,Math.round(n)));document.documentElement.style.setProperty('--pfs',PFS+'px');if(!nosave)J('/api/config','POST',{prompt_fs:PFS}).catch(()=>{})}
+function bindPfs(){const a=$('#fsm'),b=$('#fsp');if(a)a.onclick=()=>setPfs(PFS-2);if(b)b.onclick=()=>setPfs(PFS+2)}
+ function mentionSpans(tx){const f=findMentions(tx),sp=f.map(x=>({a:x.a,b:x.b,bad:false}));
+  const handles=[...new Set((NG.nodes||[]).map(n=>String(n.data?.elementTag||'').replace(/^@/,'')).filter(Boolean))];for(const name of handles){const re=new RegExp('(?<![\\p{L}\\p{N}])@'+escRe(name)+'(?![\\p{L}\\p{N}_-])','giu');for(const m of String(tx||'').matchAll(re)){const a=m.index,b=a+m[0].length;if(!sp.some(x=>a<x.b&&b>x.a))sp.push({a,b,bad:false})}}
+  for(const m of tx.matchAll(/(?<![\p{L}\p{N}])@([\p{L}\p{N}_.-]+)/gu)){const a=m.index,b=a+m[0].length;if(sp.some(x=>a<x.b&&b>x.a))continue;const n=m[1].replace(/[.\-]+$/,'');if(n)sp.push({a,b:a+1+n.length,bad:true})}
+ return sp.sort((x,y)=>x.a-y.a)}
+function hlHtml(tx,tag,cls){tx=String(tx==null?'':tx);let o='',pos=0;for(const x of mentionSpans(tx)){o+=esc(tx.slice(pos,x.a))+`<${tag} class="${cls}${x.bad?' bad':''}">${esc(tx.slice(x.a,x.b))}</${tag}>`;pos=x.b}return o+esc(tx.slice(pos))}
+ function hlBind(ta,nodePrompt=false){const w=document.createElement('div');w.className='hlw'+(nodePrompt?' nodehl':'');ta.parentNode.insertBefore(w,ta);const hl=document.createElement('div');hl.className='hl';w.append(hl,ta);
+ const syncMetrics=()=>{const cs=getComputedStyle(ta);for(const k of ['font','lineHeight','letterSpacing','wordSpacing','textIndent','textTransform','wordBreak','overflowWrap','tabSize','paddingTop','paddingRight','paddingBottom','paddingLeft'])hl.style[k]=cs[k];hl.style.whiteSpace='pre-wrap';hl.style.boxSizing='border-box'};
+ const upd=()=>{syncMetrics();hl.innerHTML=hlHtml(ta.value,'mark','')+'\u200b';hl.scrollTop=ta.scrollTop};
+ ta.addEventListener('input',upd);ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop});ta._hl=upd;upd()}
+
+/* @name in a Photo/Video prompt -> library images become reference images */
+let libTag=true;
+const isFrameKey=k=>/start|end|first|last|frame/i.test(k)&&k!=='frame_images';
+function libPlan(pr){const all=mentioned(pr).map(id=>libEls().find(e=>e.id===id)).filter(Boolean),els=all.filter(e=>e.images.length);
+ const plan={all,slot:null,items:[],used:[]};if(!els.length||!F||!F.m)return plan;
+ const ks=Object.keys(F.slots).filter(k=>F.slots[k].kind==='image'&&!isFrameKey(k)),k=ks.find(x=>F.slots[x].apiMulti)||ks[0];if(!k)return plan;
+ const sp=(F.m.schema.properties||{})[k]||{},have=(F.refs[k]||[]).length,cap=Math.max(0,(F.slots[k].apiMulti?(sp.maxItems||8):1)-have);
+ const order=[];els.forEach(e=>order.push([e,0]));els.forEach(e=>e.images.slice(1).forEach((_,i)=>order.push([e,i+1])));
+ plan.slot=k;plan.items=order.slice(0,cap).map(([e,i])=>({t:e.images[i].t,file:e.images[i].file,url:libImg(e.images[i]),eid:e.id}));
+ plan.used=els.filter(e=>plan.items.some(x=>x.eid===e.id));return plan}
+function libPrompt(pr,plan){if(!libTag||!plan.all.length)return pr;const have=(F.refs[plan.slot]||[]).length,idx={},seen=new Set();
+ plan.items.forEach((x,i)=>(idx[x.eid]=idx[x.eid]||[]).push(have+i+1));
+ let out='',pos=0;for(const f of findMentions(pr)){const e=f.e;out+=pr.slice(pos,f.a);pos=f.b;
+  if(!plan.used.some(u=>u.id===e.id)||seen.has(e.id))out+=dispName(e);else{seen.add(e.id);const a=idx[e.id];out+=`${dispName(e)} (${a.length>1?'images '+a.join(', '):'image '+a[0]})`}}
+ return out+pr.slice(pos)}
+function drawLibRow(){const ta0=$('#prompt');if(ta0&&ta0._hl)ta0._hl();const box=$('#libr');if(!box)return;const pr=($('#prompt')||{}).value||'';if(!F||!F.m){box.style.display='none';return}
+ const plan=libPlan(pr),unk=unknownMentions(pr,findMentions(pr));if(!plan.all.length&&!unk.length){box.style.display='none';return}
+ const st=e=>plan.used.includes(e)?'ok':!e.images.length?'noimg':plan.slot?'cap':'noslot',bad=plan.all.filter(e=>st(e)!=='ok');
+ const avail=scopeEls().slice(0,8).map(e=>'@'+e.name).join(', ');
+ box.style.display='flex';
+ box.innerHTML=`<span class="note">${t('lib_refs')}</span>`+plan.all.map(e=>`<span class="chip ${st(e)}" title="${esc(t('lib_st_'+st(e)))}">${e.images[0]?`<img src="${libImg(e.images[0])}">`:''}<span>@${esc(e.name)}</span><em>${st(e)==='ok'?'✓':'⚠'}</em></span>`).join('')
+  +unk.map(n=>`<span class="chip noimg"><span>@${esc(n)}</span><em>✕</em></span>`).join('')
+  +`<label class="chk"><input type="checkbox" id="libTag" ${libTag?'checked':''}><span class="note">${t('lib_tag')}</span></label>`
+  +(bad.length?`<span class="warnline">${bad.map(e=>'@'+esc(e.name)+': '+esc(t('lib_st_'+st(e)))).join(' · ')}</span>`:'')
+  +(unk.length?`<span class="warnline">${unk.map(n=>'@'+esc(n)).join(', ')}: ${esc(scopeEls().length?t('lib_st_unknown',{x:avail}):t('lib_st_empty'))}</span>`:'');
+ $('#libTag').onchange=e=>libTag=e.target.checked}
+
+/* ---------- nodes: pipelines ---------- */
+Object.assign(L,{
+nodes:['Ноды','Nodes','Nodovi'],editor:['Эдитор','Editor','Editor'],n_timeline:['Вывод шотов в редактор','Shot output to editor','Izlaz kadrova u editor'],n_text:['Текст','Text','Tekst'],n_image:['Картинка (файл)','Image (file)','Slika (fajl)'],n_video:['Видео вход (файл)','Video input (file)','Video ulaz (fajl)'],n_audio:['Аудио (файл)','Audio (file)','Audio (fajl)'],n_audio_gen:['Генератор аудио','Audio generator','Generator zvuka'],
+n_llm:['LLM','LLM','LLM'],n_igen:['Генератор картинок','Image generator','Generator slika'],n_vgen:['Генератор видео','Video generator','Generator videa'],
+n_g_in:['Ввод','Input','Ulaz'],n_g_ai:['Генерация','Generation','Generisanje'],
+p_out:['Выход','Output','Izlaz'],p_in:['Идея','Idea','Ideja'],p_sys:['Инструкция','Instruction','Instrukcija'],p_prompt:['Промпт','Prompt','Prompt'],p_ref:['Референсы','References','Reference'],p_image:['Картинка','Image','Slika'],p_video:['Видео','Video','Video'],p_audio:['Аудио','Audio','Audio'],
+res:['Разрешение','Resolution','Rezolucija'],
+n_new:['Новый пайп','New pipe','Novi pajp'],n_save:['Сохранить','Save','Sačuvaj'],n_export:['Выгрузить JSON','Export JSON','Izvezi JSON'],n_import:['Загрузить JSON','Import JSON','Uvezi JSON'],n_tpl:['Шаблон UGC','UGC template','UGC šablon'],
+n_runall:['▶ Запустить всё','▶ Run all','▶ Pokreni sve'],n_run:['Запустить эту ноду','Run this node','Pokreni ovaj nod'],n_snap:['Привязка к сетке','Snap to grid','Prianjanje na mrežu'],n_fit:['Показать всё','Fit view','Prikaži sve'],n_catalog:['Каталог','Catalog','Katalog'],
+n_name_ph:['Название пайпа','Pipe name','Naziv pajpa'],n_untitled:['Новый пайп','New pipe','Novi pajp'],n_pipes:['— сохранённые пайпы —','— saved pipes —','— sačuvani pajpovi —'],n_delpipe:['Удалить пайп','Delete pipe','Obriši pajp'],
+n_unsaved:['Есть несохранённые изменения. Продолжить без сохранения?','There are unsaved changes. Continue without saving?','Postoje nesačuvane izmene. Nastaviti bez čuvanja?'],n_del_confirm:['Удалить сохранённый пайп? Файлы в ассетах останутся.','Delete the saved pipe? Files in assets stay.','Obrisati sačuvani pajp? Fajlovi ostaju.'],
+n_cycle:['Нельзя соединить: получится цикл','Cannot connect: it would make a cycle','Nije moguće povezati: nastaje ciklus'],n_bad_json:['Файл не похож на пайп (нужен JSON с nodes и edges)','The file is not a pipe (JSON with nodes and edges required)','Fajl nije pajp (potreban JSON sa nodes i edges)'],
+n_hint:['Тяните ноды за заголовок, соединяйте точки одного цвета. Потяните угол ноды, чтобы изменить размер. Кликните провод и нажмите Delete, чтобы удалить связь; двойной клик тоже удаляет её. Delete удаляет ноду.','Drag nodes by the header; pull a corner to resize. Click a wire and press Delete to remove it; double-click also removes it. Delete removes a node.','Vucite nodove za zaglavlje i povucite ugao da promenite veličinu. Kliknite žicu pa Delete da je obrišete; dvoklik takođe briše. Delete briše nod.'],
+n_text_ph:['Текст…','Text…','Tekst…'],n_sys_ph:['Доп. системная инструкция (необязательно)','Extra system instruction (optional)','Dodatna sistemska instrukcija (opciono)'],n_idea_ph:['Идея (если вход «Идея» не подключён)','Idea (used if the Idea input is not connected)','Ideja (ako ulaz „Ideja“ nije povezan)'],n_prompt_ph:['Промпт (если вход не подключён)','Prompt (used if the input is not connected)','Prompt (ako ulaz nije povezan)'],
+n_noslot:['У модели {m} нет поля для входа «{x}»','Model {m} has no field for the “{x}” input','Model {m} nema polje za ulaz „{x}“'],n_no_model:['Не выбрана модель (обновите список моделей в настройках)','No model selected (refresh the model list in Settings)','Model nije izabran (osvežite listu modela u podešavanjima)'],
+n_edge_del:['Клик — выбрать провод; Delete — удалить','Click to select wire; Delete to remove','Kliknite da izaberete žicu; Delete briše'],n_saved:['Сохранено','Saved','Sačuvano']});
+Object.assign(L,{
+n_group:['Группа','Group','Grupa'],n_group_title:['Название группы','Group title','Naziv grupe'],n_group_note:['Заметка…','Note…','Beleška…'],n_group_color:['Цвет группы','Group color','Boja grupe'],n_g_misc:['Прочее','Misc','Ostalo'],
+n_est:['Ожидаемый расход','Expected cost','Očekivani trošak'],
+n_est_official:['оценка по тарифам Siray и выбранным параметрам','estimate from Siray rates and selected parameters','procena prema Siray cenama i izabranim parametrima'],
+n_est_exact:['по {n} вашим запускам с такими же параметрами','from {n} of your runs with the same parameters','iz {n} vaših pokretanja sa istim parametrima'],
+n_est_scaled:['пересчёт от {n} ваших запусков по длительности / количеству','scaled from {n} of your runs by duration / count','preračunato iz {n} vaših pokretanja po trajanju / broju'],
+n_est_avg:['среднее по {n} запускам этой модели, параметры могут менять цену','average of {n} runs of this model, parameters may change the price','prosek {n} pokretanja ovog modela, parametri mogu menjati cenu'],
+n_est_none:['нет данных, появится после первого запуска этой модели','no data yet, appears after the first run of this model','nema podataka, pojaviće se posle prvog pokretanja ovog modela'],
+n_fact:['Последний факт','Last actual','Poslednji stvarni'],n_total:['Σ запуск всего','Σ run all','Σ pokreni sve'],n_nodata:['без данных','no data','bez podataka'],
+n_rename:['Переименовать','Rename','Preimenuj'],n_rename_prompt:['Новое имя пайпа','New pipeline name','Novo ime toka'],n_rename_saved:['Сначала сохраните пайп','Save the pipeline first','Prvo sačuvajte tok'],n_cancel:['Отменить запуск','Cancel run','Otkaži pokretanje'],n_cancelled:['Запуск отменён','Run cancelled','Pokretanje otkazano'],n_off:['Исключить ноду из запуска','Skip this node','Isključi ovaj nod'],n_on:['Включить ноду в запуск','Include this node','Uključi ovaj nod'],n_skipped:['Нода отключена','Node disabled','Nod je isključen'],n_blocked:['Пропущено: отключённый вход без результата','Skipped: disabled input has no result','Preskočeno: isključen ulaz nema rezultat'],n_new_session:['🧹 Очистить результаты · новая сессия','🧹 Clear results · new session','🧹 Obriši rezultate · nova sesija'],n_sessions:['— сессии генерации —','— generation sessions —','— sesije generisanja —'],n_session_empty:['Нет сохранённых вариантов','No saved variants','Nema sačuvanih varijanti'],n_foreign:['Это файл из другого редактора (узлы с position и data.values, связи source/target). Ни один из {n} узлов не подходит к нодам этого приложения. Типы в файле: {x}.','This file comes from another editor (nodes with position and data.values, edges source/target). None of its {n} nodes matches this app. Types in the file: {x}.','Ovaj fajl je iz drugog editora (nodovi sa position i data.values, veze source/target). Nijedan od {n} nodova ne odgovara ovoj aplikaciji. Tipovi u fajlu: {x}.'],
+n_partial:['Загружено без {n} узлов неизвестных типов: {x}.','Loaded without {n} nodes of unknown types: {x}.','Učitano bez {n} nodova nepoznatih tipova: {x}.'],
+n_hint:['Тяните ноды за заголовок. Потяните угол ноды, чтобы изменить размер. Кликните провод и нажмите Delete, чтобы удалить связь; двойной клик тоже удаляет её. Shift+рамка — выделение, Ctrl+Z/Shift+Z — отмена/возврат.','Drag nodes by the header; pull a corner to resize. Click a wire and press Delete to remove it; double-click also removes it. Shift+drag selects; Ctrl+Z/Shift+Z undo/redo.','Vucite nodove za zaglavlje i ugao da promenite veličinu. Kliknite žicu pa Delete da je obrišete; dvoklik briše. Shift-okvir bira; Ctrl+Z/Shift+Z poništi/vrati.']});
+const GRID=24,NW=288,PC={text:'#5eead4',image:'#a18cff',video:'#f3c478',audio:'#ff9ec4'};
+const EXTNODES={'text_input':'text','load_image':'image','load_video':'video','llm_json':'llm','gemini_generate':'igen','higgsfield_video':'vgen','audio_gen':'audio_gen','trim_video':'trim','concat_videos':'concat','collect_images':'collect','shot_detector':'llm','prompt_override':'override','timeline_output':'timeline'};
+const rid=()=>Math.random().toString(36).slice(2,8),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const NT={
+ text:{cat:'in',ins:[],outs:[['out','text']],def:()=>({text:''})},
+ image:{cat:'in',ins:[],outs:[['image','image']],def:()=>({items:[]})},
+ video:{cat:'in',ins:[],outs:[['video','video']],def:()=>({items:[]})},
+ timeline:{cat:'out',ins:[['videos','video'],['audio','audio']],outs:[],def:()=>({format:'9:16',default_duration:30000,default_model:'',default_last_frame:'none',default_resolution:'720p',default_aspect_ratio:'9:16',extra_audio_count:0})},
+ trim:{cat:'util',ins:[['video','video']],outs:[['video','video']],def:()=>({label:'Trim Video',externalType:'trim_video',values:{start:0,end:0}})},
+ concat:{cat:'util',ins:[],outs:[['videos','video']],def:()=>({label:'Concat Videos',externalType:'concat_videos',values:{count:6,skip_on_empty:true}})},
+ collect:{cat:'util',ins:[],outs:[['images','image']],def:()=>({label:'Collect Images · one reference wire',externalType:'collect_images',values:{count:6}})},
+ override:{cat:'util',ins:[['text','text']],outs:[['text','text']],def:()=>({label:'Prompt Override',externalType:'prompt_override',values:{enabled:false,override:''}})},
+ audio_gen:{cat:'ai',ins:[['prompt','text']],outs:[['out','audio']],def:()=>({voice:'alloy',model:'gpt-4o-mini-tts',text:''})},
+ pass:{cat:'util',ins:[['text','text'],['image','image'],['video','video'],['audio','audio']],outs:[['text','text'],['image','image'],['video','video'],['audio','audio']],def:()=>({pass:{}})},
+ audio:{cat:'in',ins:[],outs:[['audio','audio']],def:()=>({items:[]})},
+ llm:{cat:'ai',ins:[['in','text'],['sys','text']],outs:[['out','text']],def:()=>({model:'',mode:'image',temp:0.8,sys:'',text:''})},
+ igen:{cat:'ai',ins:[['prompt','text'],['ref','image']],outs:[['out','image']],def:()=>({model:'',params:{},text:''})},
+ vgen:{cat:'ai',ins:[['prompt','text'],['duration','text'],['image','image'],['video','video'],['audio','audio']],outs:[['out','video']],def:()=>({model:'',params:{},text:''})}};
+let EDITOR={clips:[],settings:{},audio:[]};
+const NG={nodes:[],edges:[],groups:[],view:{x:60,y:60,z:1},snap:true,name:'',id:null,sessionScope:'',dirty:false,sel:new Set(),busy:false,cat:true};let nEdgeSel=null;
+let NRUN={},NCTRL=null,NRUNTOKEN=null,NSCH={},NPIPES=[],NSESS=[],NSESSION='',NSESSION_READONLY=false,NSESSION_TIMER=0,nInited=false,NZ=10,NRO=null,nRaf=0,NHIST=[],NHI=-1,NCLIP=null,NPASTE=0;
+const nById=id=>NG.nodes.find(n=>n.id===id);
+const fieldList=v=>Array.isArray(v)?v.map(String):String(v||'').split(/\r?\n/);
+const cleanField=v=>String(v||'').trim().replace(/[^\w-]/g,'_');
+function nPortType(n,dir,p){if(n.type==='igen'&&dir==='in'&&/^ref_\d+$/.test(p))return'image';if(n.type==='llm'){if(dir==='out')return'text';const x=String(p).toLowerCase();return /video|clip/.test(x)?'video':/image|photo|picture/.test(x)?'image':/audio|sound/.test(x)?'audio':'text'}if(n.type==='pass')return /^(image|video|audio|text)$/.test(p)?p:'text';if(n.type==='concat')return'video';if(n.type==='collect')return'image';const T=NT[n.type];return ((dir==='in'?T.ins:T.outs).find(x=>x[0]===p)||[])[1]||'text'}
+function nPorts(n,dir){const T=NT[n.type],D=n.data||{};if(n.type==='concat'||n.type==='collect'){if(dir==='out')return T.outs.map(([p,ty])=>[p,ty,p]);const prefix=n.type==='concat'?'video_':'image_',ty=n.type==='concat'?'video':'image',cnt=Math.max(1,Math.min(16,Number(D.values?.count)||6)),edges=NG.edges.filter(e=>e.to===n.id).map(e=>e.toPort),max=edges.reduce((m,p)=>Math.max(m,Number(String(p).match(/_(\d+)$/)?.[1]||0)),0);return Array.from({length:Math.max(cnt,max)},(_,i)=>[prefix+(i+1),ty,prefix+(i+1)])}if(n.type==='igen'&&dir==='in'&&Number(D.refSlots)>0){const count=Math.max(1,Math.min(12,Number(D.refSlots)||12));return [['prompt','text','prompt'],...Array.from({length:count},(_,i)=>['ref_'+(i+1),'image','image '+(i+1)])]}if(n.type==='vgen'&&dir==='in')return T.ins.map(([p,ty])=>[p,ty,p==='image'?(lang==='ru'?'референсы изображений · много':'image references · multiple'):p]);if(n.type!=='llm')return(dir==='in'?T.ins:T.outs).map(([p,ty])=>[p,ty,p]);if(dir==='out'){const fs=fieldList(D.outputs).map(x=>cleanField(x)).filter(Boolean);return [...new Set(fs.length?fs:['out'])].map(p=>[p,'text',p])}const prompt=String(D.text||'')+'\n'+String(D.sys||'');const vars=[...prompt.matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)].map(m=>cleanField(m[1]));const manual=fieldList(D.inputs).map(cleanField).filter(Boolean);const edges=NG.edges.filter(e=>e.to===n.id).map(e=>e.toPort);const names=[...new Set(['in','sys','video','image','audio',...vars,...manual,...edges])];return names.map(p=>[p,nPortType(n,'in',p),p])}
+function nPortsHTML(n){const pr=dir=>nPorts(n,dir).map(([p,ty,label])=>'<div class="prw '+dir+'"><i class="pt '+dir+'" data-p="'+esc(p)+'" data-ty="'+ty+'" style="--pc:'+PC[ty]+'"></i><span title="'+esc(p)+'">'+esc(label||p)+'</span></div>').join('');return '<div class="nports"><div>'+pr('in')+'</div><div>'+pr('out')+'</div></div>'}
+function nRefreshPorts(n,d){const old=$('.nports',d);if(old)old.outerHTML=nPortsHTML(n);nEdgesSoon();}
+const nSnap=v=>NG.snap?Math.round(v/GRID)*GRID:v;
+const nvp=()=>$('#nvp');
+const toW=(cx,cy)=>{const r=nvp().getBoundingClientRect(),v=NG.view;return{x:(cx-r.left-v.x)/v.z,y:(cy-r.top-v.y)/v.z}};
+function applyView(){const v=NG.view,vp=nvp();if(!vp)return;$('#nworld').style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;const g=GRID*v.z;vp.style.backgroundSize=g+'px '+g+'px';vp.style.backgroundPosition=v.x+'px '+v.y+'px'}
+function nDirty(){NG.dirty=true;const d=$('#nDirty');if(d)d.textContent='●';clearTimeout(nDirty.t);nDirty.t=setTimeout(()=>{try{localStorage.setItem('mattai_pipe_draft',JSON.stringify(nSer()))}catch(e){}},800);clearTimeout(nDirty.h);nDirty.h=setTimeout(()=>{nDirty.h=0;nHistPush()},350);clearTimeout(NSESSION_TIMER);if(!NSESSION_READONLY)NSESSION_TIMER=setTimeout(()=>nSessionSave().catch(()=>{}),1300);nEstSoon()}
+const nSer=()=>({v:1,name:NG.name,session_scope:NG.sessionScope,nodes:NG.nodes.map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,data:n.data})),edges:NG.edges,groups:NG.groups,view:NG.view,snap:NG.snap});
+
+/* model schema -> controls */
+async function nSchema(name){const m=S.models.find(x=>x.name===name);if(!m)return null;if(NSCH[name])return NSCH[name];
+ let sc=m.schema||{properties:{},required:[]};
+ try{const d=await J('/api/model-options?model='+encodeURIComponent(m.endpoint)),dp=d.schema&&d.schema.properties,pricing=d.pricing||{};
+  if(dp&&Object.keys(dp).length){const props={...dp},old=sc.properties||{};
+   if(d.schema.source!=='spec'&&!Object.entries(props).some(([k,p])=>isRef(k,p)&&refKind(k)==='image'))for(const [k,p] of Object.entries(old))if(isRef(k,p)&&refKind(k)==='image')props[k]=p;
+   for(const k of ['aspect_ratio','n','duration'])if(!props[k]&&old[k])props[k]=old[k];
+   sc={properties:props,required:[...new Set([...(d.schema.required||[]),...(sc.required||[]).filter(k=>k==='prompt'&&props[k])])]}}sc.pricing=pricing}catch(e){}
+ return NSCH[name]=sc}
+async function nPricing(name,endpoint){if(!name)return;const k='__price:'+name;if(NSCH[k])return NSCH[k];try{const m=[...(S.models||[]),...(S.llm||[]).map(name=>({name,endpoint:name}))].find(x=>x.name===name),d=await J('/api/model-options?model='+encodeURIComponent(endpoint||m?.endpoint||name));NSCH[k]=d.pricing||{};nEstSoon();return NSCH[k]}catch(e){NSCH[k]={};return NSCH[k]}}
+const nDims=P=>P.size&&P.size.enum?P.size.enum.filter(v=>ratioOf(v)):[];const nImageSize16=value=>{const m=String(value||'').match(/^(\d{3,5})[x×](\d{3,5})$/i);if(!m)return value;const w=+m[1],h=+m[2],ratio=w/h;let best=null,score=Infinity;for(let wi=Math.max(1,Math.round(w/16)-4);wi<=Math.round(w/16)+4;wi++)for(let hi=Math.max(1,Math.round(h/16)-4);hi<=Math.round(h/16)+4;hi++){const a=wi*16,b=hi*16,err=Math.abs(Math.log((a/b)/ratio))*4+Math.abs(a-w)/w+Math.abs(b-h)/h;if(err<score){score=err;best=a+'x'+b}}return best||value};
+const nBestDim=(dims,tier,ratio)=>{const exact=dims.find(v=>sizeTier(v)===tier&&ratioOf(v)===ratio);if(exact)return exact;let choices=dims.filter(v=>ratio&&ratioOf(v)===ratio);if(!choices.length)choices=dims.filter(v=>sizeTier(v)===tier);const rank=v=>Number(String(sizeTier(v)||v||'1').replace(/\D/g,''))||1;choices.sort((a,b)=>Math.abs(rank(a)-rank(tier))-Math.abs(rank(b)-rank(tier)));return choices[0]||dims[0]};
+function nFixDimChoice(P,D,box,changed){const dims=nDims(P);if(!dims.length)return;D.params=D.params||{};let tier=String(D.params.__tier||sizeTier(P.size.default||dims[0])),ratio=String(D.params.__ratio||ratioOf(P.size.default||dims[0]));if(changed==='__tier'){const matches=dims.filter(v=>sizeTier(v)===tier);if(matches.length&&!matches.some(v=>ratioOf(v)===ratio))ratio=ratioOf(matches[0])}else if(changed==='__ratio'){const matches=dims.filter(v=>ratioOf(v)===ratio);if(matches.length&&!matches.some(v=>sizeTier(v)===tier))tier=sizeTier(matches[0])}else{const chosen=nBestDim(dims,tier,ratio);if(!chosen)return;tier=sizeTier(chosen);ratio=ratioOf(chosen)}D.params.__tier=tier;D.params.__ratio=ratio;const te=box?.querySelector('[data-param="__tier"]'),re=box?.querySelector('[data-param="__ratio"]');if(te)te.value=tier;if(re)re.value=ratio}function nCtl(P){const o=[],dims=nDims(P),seen=new Set();
+ if(dims.length){o.push({k:'__tier',lab:'quality',opts:[...new Set(dims.map(sizeTier))],def:sizeTier(P.size.default||dims[0])});o.push({k:'__ratio',lab:'aspect',opts:[...new Set(dims.map(ratioOf))],def:ratioOf(P.size.default||dims[0])});seen.add('size');seen.add('aspect_ratio')}
+ const lab={size:'quality',image_size:'quality',quality:'render_quality',resolution:'res',aspect_ratio:'aspect',duration:'duration',n:'count'};
+ for(const k of ['size','image_size','quality','resolution','aspect_ratio','duration','n']){const p=P[k];if(!p||(k==='size'&&dims.length)||(k==='aspect_ratio'&&dims.length))continue;
+  let added=false;if(p.enum){o.push({k,lab:lab[k],opts:p.enum,def:p.default!=null?p.default:p.enum[0],num:typeof p.enum[0]==='number'});added=true}
+  else if(k!=='size'&&['integer','number'].includes(typ(p))){o.push({k,lab:lab[k],num:true,min:p.minimum,max:p.maximum,def:p.default!=null?p.default:(p.minimum!=null?p.minimum:1)});added=true}if(added)seen.add(k)}
+ for(const [k,p] of Object.entries(P)){if(seen.has(k)||(dims.length&&['width','height'].includes(k))||['model','prompt'].includes(k)||isRef(k,p)||['array','object'].includes(typ(p)))continue;const c={k,lab:lab[k]||k,def:p.default};if(p.enum){c.opts=p.enum;c.def=p.default!=null?p.default:p.enum[0];c.num=typeof p.enum[0]==='number'}else if(typ(p)==='boolean'){c.bool=true;c.def=!!p.default}else if(['integer','number'].includes(typ(p))){c.num=true;c.min=p.minimum;c.max=p.maximum;c.def=p.default!=null?p.default:(p.minimum!=null?p.minimum:1)}else c.text=true;o.push(c)}
+ return o}
+async function nParams(n,box){box.innerHTML='';const sc=await nSchema(n.data.model);if(!sc||!box.isConnected)return;const D=n.data;D.params=D.params||{};if(n.type==='igen'&&D.params.n==null)D.params.n=D.params.image_count||D.params.candidate_count;if(nDims(sc.properties||{}).length)nFixDimChoice(sc.properties||{},D,box);const controls=nCtl(sc.properties||{}),allowed=new Set(controls.map(c=>c.k));Object.keys(D.params).forEach(k=>{if(!allowed.has(k))delete D.params[k]});
+ controls.forEach(c=>{if(D.params[c.k]===undefined)D.params[c.k]=c.def;if(c.opts&&!c.opts.map(String).includes(String(D.params[c.k])))D.params[c.k]=c.def;const l=document.createElement('label');let el;
+  if(c.bool){l.className='cb';el=document.createElement('input');el.type='checkbox';el.checked=D.params[c.k]!==undefined?!!D.params[c.k]:c.def;el.onchange=()=>{D.params[c.k]=el.checked;nEstSoon();nDirty()};l.append(el,t(c.lab))}
+  else{l.append(Object.assign(document.createElement('span'),{textContent:t(c.lab)}));
+   if(c.opts){el=document.createElement('select');c.opts.forEach(o=>el.add(new Option(qLabel(o),o)));const cur=D.params[c.k];el.value=cur!==undefined&&c.opts.map(String).includes(String(cur))?cur:c.def;el.onchange=()=>{D.params[c.k]=el.value;if(nDims(sc.properties||{}).length)nFixDimChoice(sc.properties||{},D,box,c.k);nEstSoon();nDirty()}}
+   else{el=document.createElement('input');el.type=c.text?'text':'number';if(c.min!=null)el.min=c.min;if(c.max!=null)el.max=c.max;el.value=D.params[c.k]!==undefined?D.params[c.k]:c.def;el.oninput=()=>{D.params[c.k]=c.text?el.value:el.value;nEstSoon();nDirty()}}
+   l.append(el)}
+  if(el)el.dataset.param=c.k;box.append(l)});if(nDims(sc.properties||{}).length)nFixDimChoice(sc.properties||{},D,box);nEdgesSoon();nEstSoon()}
+
+/* node DOM */
+function nModelSel(sel,list,val){const g={};list.forEach(m=>(g[m.name.split('/')[0]]=g[m.name.split('/')[0]]||[]).push(m));sel.innerHTML='';
+ Object.keys(g).sort().forEach(k=>{const og=document.createElement('optgroup');og.label=k;g[k].forEach(m=>og.append(new Option(m.name.slice(k.length+1)||m.name,m.name)));sel.append(og)});if(val)sel.value=val}
+function nRes(n,box){const r=n.data.res;box.innerHTML='';if(r==null||r===''||(Array.isArray(r)&&!r.length))return;
+ if(typeof r==='string'){const x=document.createElement('div');x.className='ntxt';x.textContent=r;const c=document.createElement('button');c.className='g';c.textContent=t('copy');c.onclick=()=>{navigator.clipboard.writeText(r);c.textContent=t('copied')};box.append(x,c);return}
+ const g=document.createElement('div');g.className='it';
+ r.forEach(f=>{const x=document.createElement('div');x.className='rt big';x.style.cursor='zoom-in';x.innerHTML=f.kind==='video'?`<video src="/assets/${encodeURIComponent(f.file)}" muted></video>`:f.kind==='audio'?`<audio controls src="/assets/${encodeURIComponent(f.file)}"></audio>`:`<img src="/assets/${encodeURIComponent(f.file)}">`;
+  x.onclick=e=>{if(f.kind==='audio'){e.stopPropagation();return}const a=S.assets.find(y=>y.file===f.file);if(a)openViewer(a)};g.append(x)});box.append(g)}
+function nStat(id){const el=$(`.nd[data-id="${id}"]`),n=nById(id);if(!el||!n)return;const r=NRUN[id]||{st:'idle'};el.classList.remove('run','done','error');if(r.st!=='idle')el.classList.add(r.st);
+ const s=$('.nst',el);s.textContent=r.st==='error'?r.err:(r.st==='run'?(r.txt||t('st_running')):'');s.className='nst'+(r.st==='error'?' err':'');
+ const rs=$('.nres',el);if(rs)nRes(n,rs);nEdgesSoon()}
+function nFileBody(n,b){const D=n.data,kind=n.type,it=document.createElement('div');it.className='it';
+ const draw=()=>{it.innerHTML='';D.items.forEach((r,i)=>{const x=document.createElement('div');x.className='rt big';x.innerHTML=(kind==='video'?`<video src="${r.url}" muted></video>`:kind==='audio'?'<span class="ico">audio</span>':`<img src="${r.url}">`)+`<button title="${esc(t('remove'))}">×</button>`;$('button',x).onclick=()=>{D.items.splice(i,1);draw();nDirty()};it.append(x)});
+  if(!D.items.length)it.append(Object.assign(document.createElement('small'),{textContent:t('drop')}));nEdgesSoon()};
+ const add=async fs=>{for(const f of fs){const k=f.type.startsWith('video')?'video':f.type.startsWith('audio')?'audio':f.type.startsWith('image')?'image':'';
+   if(k!==kind){showErr(t('e_filetype',{x:t('n_'+kind)}));continue}
+   try{const r=await fetch('/api/ref?name='+encodeURIComponent(f.name),{method:'POST',body:f}),d=await r.json();if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));if(kind!=='image')D.items=[];D.items.push({t:'ref',file:d.file,url:d.url,kind});draw();nDirty()}catch(e){showErr(netMsg(e))}}};
+ const fi=document.createElement('input');fi.type='file';fi.hidden=true;fi.accept=kind+'/*';fi.multiple=kind==='image';fi.onchange=()=>{add([...fi.files]);fi.value=''};
+ const row=document.createElement('div');row.className='add';row.innerHTML=`<button class="g" data-a="f">${t('file')}</button>`+(kind!=='audio'?`<button class="g" data-a="a">${t('from_assets')}</button>`:'');
+ $('[data-a=f]',row).onclick=()=>fi.click();const ab=$('[data-a=a]',row);if(ab)ab.onclick=()=>pickAsset(kind,a=>{if(kind!=='image')D.items=[];D.items.push({t:'asset',file:a.file,url:'/assets/'+a.file,kind});draw();nDirty()});
+ b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();e.stopPropagation();add([...e.dataTransfer.files])};b.append(it,row,fi);draw()}
+function nBody(n,d){const b=$('.nb',d),D=n.data,ta=(key,ph,rows)=>{const x=document.createElement('textarea');x.rows=rows;x.placeholder=ph;x.value=D[key]||'';x.oninput=()=>{D[key]=x.value;nDirty()};return x};
+ if(n.type==='text'){b.append(ta('text',t('n_text_ph'),5));return}
+ if(n.type==='timeline'){const options=(key,vals)=>{const l=document.createElement('label');l.className='fld';l.append(Object.assign(document.createElement('span'),{textContent:key}));const q=document.createElement('select');vals.forEach(v=>q.add(new Option(v,v)));q.value=D[key]||vals[0];q.onchange=()=>{D[key]=q.value;nDirty()};l.append(q);return l};const num=(key,label)=>{const l=document.createElement('label');l.className='fld';l.append(Object.assign(document.createElement('span'),{textContent:label}));const q=document.createElement('input');q.type='number';q.value=D[key]??0;q.oninput=()=>{D[key]=Number(q.value);nDirty()};l.append(q);return l};b.append(options('format',['9:16','16:9','1:1','4:3','3:4']),num('default_duration','Длительность по умолчанию (мс)'),ta('default_model','Модель по умолчанию',1),options('default_resolution',['480p','720p','1080p']),options('default_aspect_ratio',['9:16','16:9','1:1','4:3','3:4']),options('default_last_frame',['none','last_frame']),num('extra_audio_count','Дополнительные аудиодорожки'));return}
+ if(n.type==='trim'){const v=D.values||{},num=(key,label)=>{const l=document.createElement('label');l.className='fld';l.append(Object.assign(document.createElement('span'),{textContent:label}));const q=document.createElement('input');q.type='number';q.min='0';q.step='0.1';q.value=v[key]??0;q.oninput=()=>{v[key]=Number(q.value);D.values=v;nDirty()};l.append(q);return l};b.append(num('start','Начало предпросмотра (сек)'),num('end','Конец предпросмотра (сек)'));return}
+ if(n.type==='concat'||n.type==='collect'){const v=D.values||{},q=document.createElement('input');q.type='number';q.min='1';q.max='16';q.value=v.count||6;q.oninput=()=>{v.count=Math.max(1,Math.min(16,Number(q.value)||1));D.values=v;nRefreshPorts(n,d);nDirty()};const l=document.createElement('label');l.className='fld';l.append(Object.assign(document.createElement('span'),{textContent:n.type==='concat'?(lang==='ru'?'Количество входов видео':'Video input count'):(lang==='ru'?'Количество входов изображений':'Image input count')}),q);b.append(l);if(n.type==='collect'){const note=document.createElement('small');note.className='note';note.textContent=lang==='ru'?'Выход images собирает все изображения в один массив. Подключите его одним проводом к «референсы изображений» видеоноды. Лимит выбранной модели проверяется перед отправкой.':'The images output bundles all connected images into one array. Connect it with one wire to the video node’s image references input. The selected model limit is checked before submission.';b.append(note)}if(n.type==='concat'){const c=document.createElement('input');c.type='checkbox';c.checked=v.skip_on_empty!==false;c.onchange=()=>{v.skip_on_empty=c.checked;D.values=v;nDirty()};const row=document.createElement('label');row.className='cb';row.append(c,'Пропускать пустые входы');b.append(row)}return}
+  if(n.type==='override'){const v=D.values||(D.values={}),label=(ru,en,sr)=>lang==='ru'?ru:(lang==='sr'?sr:en),src=formatScenePrompt(nIn(n.id,'text','text').join('\n\n')||'');if(src)v.sourceText=src;const sl=document.createElement('label');sl.className='fld';sl.append(Object.assign(document.createElement('span'),{textContent:label('Промпт от LLM','LLM prompt','Prompt od LLM')}));const preview=document.createElement('textarea');preview.className='ov-source';preview.rows=6;preview.readOnly=true;preview.value=src||v.sourceText||'';const c=document.createElement('input');c.type='checkbox';c.checked=v.enabled===true;c.onchange=()=>{v.enabled=c.checked;D.values=v;nDirty()};const row=document.createElement('label');row.className='cb';row.append(c,label('Использовать исправленный промпт','Use edited prompt','Koristi izmenjeni prompt'));const el=document.createElement('label');el.className='fld';el.append(Object.assign(document.createElement('span'),{textContent:label('Промпт для генерации','Prompt for generation','Prompt za generisanje')}));const x=document.createElement('textarea');x.className='ov-edit';x.rows=8;x.placeholder=label('Подключите LLM: его результат появится здесь, затем его можно отредактировать.','Connect an LLM to load its output here, then edit it.','Povežite LLM da učitate rezultat, zatim ga izmenite.');x.value=formatScenePrompt(v.override||src||v.sourceText||'');if(v.override)v.override=x.value;x.oninput=()=>{v.override=x.value;v.enabled=true;c.checked=true;D.values=v;nDirty()};el.append(x);const run=document.createElement('button');run.className='g';run.type='button';run.textContent=label('▶ Применить промпт и запустить генератор','▶ Apply prompt and run generator','▶ Primeni prompt i pokreni generator');run.onclick=async()=>{const targets=[...new Set(NG.edges.filter(e=>e.from===n.id).map(e=>nById(e.to)).filter(q=>q&&['igen','vgen'].includes(q.type)).map(q=>q.id))];if(!targets.length){showErr(label('Подключите выход Override ко входу генератора изображений или видео.','Connect Override to an image or video generator input.','Povežite Override sa ulazom generatora slike ili videa.'));return}v.override=x.value;v.enabled=true;D.values=v;nDirty();for(const id of targets)await nRunOne(id)};b.append(sl,preview,row,el,run);hlBind(preview,true);hlBind(x,true);return}
+ if(n.type==='pass'){const msg=document.createElement('small');msg.className='note';msg.textContent=D.label||'Passthrough';b.append(msg);return}
+  if(['image','video','audio'].includes(n.type)){nFileBody(n,b);if(n.type==='image'){const l=document.createElement('label');l.className='fld';l.append(Object.assign(document.createElement('span'),{textContent:lang==='ru'?'Имя элемента (@тег)':'Element name (@tag)'}));const x=document.createElement('input');x.type='text';x.placeholder='avatar';x.value=D.elementTag||'';x.oninput=()=>{D.elementTag=x.value.replace(/^@/,'').replace(/[^\p{L}\p{N}_-]/gu,'_');nDirty()};l.append(x);b.append(l)}return}
+ if(n.type==='audio_gen'){const m=document.createElement('select');m.innerHTML=['gpt-4o-mini-tts','tts-1','tts-1-hd'].map(x=>`<option value="${x}" ${D.model===x?'selected':''}>${x}</option>`).join('');nPricing(D.model,'openai/'+D.model);m.onchange=()=>{D.model=m.value;nPricing(D.model,'openai/'+D.model);nDirty()};const v=document.createElement('select');v.innerHTML=['alloy','ash','ballad','coral','echo','fable','onyx','nova','sage','shimmer','verse'].map(x=>`<option value="${x}" ${D.voice===x?'selected':''}>${x}</option>`).join('');v.onchange=()=>{D.voice=v.value;nEstSoon();nDirty()};const il=document.createElement('label');il.className='fld';il.append(Object.assign(document.createElement('span'),{textContent:lang==='ru'?'Инструкции произношения и подачи (не произносятся)':'Pronunciation and delivery instructions (not spoken)'}),ta('instructions',lang==='ru'?'Например: сербский экавский, чётко, естественно, энергично.':'For example: Serbian Ekavian, clear, natural, energetic.',4));b.append(m,v,ta('text',t('n_prompt_ph'),4),il);return}
+ const sel=document.createElement('select');
+ if(n.type==='llm'){const ms=S.llm||[];if(!D.model||!ms.includes(D.model)){if(!D.importedModel)D.model=LLM.model&&ms.includes(LLM.model)?LLM.model:(ms.find(x=>/gpt-5\.4-mini|gpt-4\.1-mini|gemini-2\.5-flash$|deepseek-v4-flash/.test(x))||ms[0]||'')}
+  sel.innerHTML=(D.importedModel?`<option value="">Импортированная модель: ${esc(D.importedModel)} — выберите модель Siray</option>`:'')+ms.map(x=>`<option ${x===D.model?'selected':''}>${esc(x)}</option>`).join('');if(D.importedModel)sel.value='';nPricing(D.model);sel.onchange=()=>{D.model=sel.value;D.importedModel='';nPricing(D.model);nDirty()};
+  const mo=document.createElement('select');mo.innerHTML=['image','video','free'].map(k=>`<option value="${k}">${t('mode_'+k)}</option>`).join('');mo.value=D.mode;mo.onchange=()=>{D.mode=mo.value;nDirty()};
+  const tr=document.createElement('div');tr.className='rg';tr.innerHTML=`<span class="note">${t('llm_temp')}</span><input type="range" min="0" max="1.5" step="0.1" value="${D.temp}"><output>${D.temp}</output>`;
+  const ri=$('input',tr),ro=$('output',tr);ri.oninput=()=>{D.temp=+ri.value;ro.textContent=ri.value;nDirty()};
+  const editFields=(key,title)=>{const w=document.createElement('label');w.className='note';w.style.cssText='display:block;margin-top:6px';w.textContent=title;const x=document.createElement('textarea');x.rows=3;x.value=fieldList(D[key]).join('\n');x.oninput=()=>{D[key]=x.value;nRefreshPorts(n,d);nDirty()};w.append(x);return w};
+  const videoOpts=document.createElement('div');videoOpts.className='rg';const vr=document.createElement('select');['low','medium','high'].forEach(x=>vr.add(new Option('Видео: '+x,x)));vr.value=D.video_media_resolution||'high';vr.onchange=()=>{D.video_media_resolution=vr.value;nDirty()};const vf=document.createElement('input');vf.type='number';vf.min='0';vf.max='60';vf.value=D.video_fps||0;vf.oninput=()=>{D.video_fps=vf.value;nDirty()};videoOpts.append(vr,vf);
+   const llmIdea=ta('text',t('n_idea_ph'),4);b.append(sel,mo,tr,editFields('inputs','ВХОДЫ ПО ИМЕНИ (по одному на строку)'),editFields('outputs','ВЫХОДЫ (по одному на строку)'),videoOpts,ta('sys',t('n_sys_ph'),2),llmIdea);hlBind(llmIdea,true)}
+ else{const kind=n.type==='igen'?'image':'video',list=S.models.filter(m=>m.kind===kind);
+  if(!list.some(m=>m.name===D.model)){if(!D.importedModel){const f=pickFirst(list,kind);D.model=f?f.name:''}}
+  nModelSel(sel,list,D.model);if(D.importedModel){sel.insertBefore(new Option('Импортированная модель: '+D.importedModel+' — выберите модель Siray',''),sel.firstChild);sel.value=''}const par=document.createElement('div');par.className='npar';
+    sel.onchange=()=>{D.model=sel.value;D.importedModel='';nParams(n,par);nDirty()};if(n.type==='igen'){const l=document.createElement('label');l.className='fld';l.append(Object.assign(document.createElement('span'),{textContent:lang==='ru'?'Имя элемента (@тег)':'Element name (@tag)'}));const x=document.createElement('input');x.type='text';x.placeholder='avatar';x.value=D.elementTag||'';x.oninput=()=>{D.elementTag=x.value.replace(/^@/,'').replace(/[^\p{L}\p{N}_-]/gu,'_');nDirty()};l.append(x);const promptTa=ta('text',t('n_prompt_ph'),4);b.append(sel,l,par,promptTa);hlBind(promptTa,true)}else{const promptTa=ta('text',t('n_prompt_ph'),4);b.append(sel,par,promptTa);hlBind(promptTa,true)}nParams(n,par)}
+ const rs=document.createElement('div');rs.className='nres';b.append(rs);const es=document.createElement('div');es.className='nest';b.append(es)}
+function addNodeEl(n){const T=NT[n.type],d=document.createElement('div');d.className='nd nt-'+n.type+(NG.sel.has(n.id)?' sel':'')+(n.data.disabled?' off':'');d.dataset.id=n.id;d.style.cssText=`left:${n.x}px;top:${n.y}px;width:${Math.max(240,Number(n.data.w)||NW)}px;${Number(n.data.h)>=160?`height:${Number(n.data.h)}px`:''}`;
+ d.innerHTML=`<div class="nh"><span class="ndot"></span><b>${esc(n.data.label||t('n_'+n.type))}</b><span class="sp"></span>${T.cat==='ai'||T.cat==='out'?`<button class="g nrun" title="${esc(t('n_run'))}" ${n.data.disabled?'disabled':''}>▶</button>`:''}<button class="g ndisable" title="${esc(t(n.data.disabled?'n_on':'n_off'))}">${n.data.disabled?'◌':'⏻'}</button><button class="g nxx" title="${esc(t('del'))}">×</button></div>${nPortsHTML(n)}<div class="nb"></div><div class="nst"></div><i class="nr" title="Растянуть ноду"></i>`;
+ $('#nnodes').append(d);nBody(n,d);const rb=$('.nrun',d);if(rb)rb.onclick=()=>nRunOne(n.id);$('.ndisable',d).onclick=()=>nDisable(n.id);$('.nxx',d).onclick=()=>nDelNode(n.id);nStat(n.id);if(NRO)NRO.observe(d)}
+function nDisable(id){const n=nById(id);if(!n)return;n.data.disabled=!n.data.disabled;const d=$(`.nd[data-id="${id}"]`);if(d){d.classList.toggle('off',!!n.data.disabled);const b=$('.ndisable',d);if(b){b.textContent=n.data.disabled?'◌':'⏻';b.title=t(n.data.disabled?'n_on':'n_off')}const r=$('.nrun',d);if(r)r.disabled=!!n.data.disabled}nDirty()}
+function nDelNode(id,quiet){NG.nodes=NG.nodes.filter(n=>n.id!==id);NG.edges=NG.edges.filter(e=>e.from!==id&&e.to!==id);delete NRUN[id];NG.sel.delete(id);const el=$(`.nd[data-id="${id}"]`);if(el){if(NRO)NRO.unobserve(el);el.remove()}if(!quiet){drawEdges();nDirty()}}
+function nSelDraw(){document.querySelectorAll('.nd,.grp').forEach(e=>e.classList.toggle('sel',NG.sel.has(e.dataset.id)))}
+function nSel(id,add){if(id!=null)nEdgeSel=null;if(id==null)NG.sel=new Set();else if(add){NG.sel.has(id)?NG.sel.delete(id):NG.sel.add(id)}else NG.sel=new Set([id]);nSelDraw();drawEdges()}
+function nAdd(type,x,y){const n={id:rid(),type,x:nSnap(x),y:nSnap(y),data:NT[type].def()};NG.nodes.push(n);addNodeEl(n);nSel(n.id);nDirty();return n}
+
+/* edges */
+const bez=(a,b)=>{const dx=Math.max(50,Math.abs(b.x-a.x)/2);return `M${a.x} ${a.y}C${a.x+dx} ${a.y} ${b.x-dx} ${b.y} ${b.x} ${b.y}`};
+function hPos(nid,dir,port){const h=$(`.nd[data-id="${nid}"] .pt.${dir}[data-p="${port}"]`);if(!h)return null;const r=h.getBoundingClientRect();return toW(r.left+r.width/2,r.top+r.height/2)}
+function drawEdges(){const svg=$('#nsvg');if(!svg)return;let h='';
+ NG.edges.forEach(e=>{const a=hPos(e.from,'out',e.fromPort),b=hPos(e.to,'in',e.toPort),fn=nById(e.from);if(!a||!b||!fn)return;const ty=nPortType(fn,'out',e.fromPort),d=bez(a,b);
+  h+=`<path class="ne" d="${d}" stroke="${PC[ty]||'#888'}"/><path class="nehit${nEdgeSel===e.id?' sel':''}" data-e="${e.id}" d="${d}"><title>${esc(t('n_edge_del'))}</title></path>`});svg.innerHTML=h}
+function edgeHitAt(cx,cy){const svg=$('#nsvg');if(!svg)return null;try{const p=svg.createSVGPoint();p.x=cx;p.y=cy;for(const h of svg.querySelectorAll('.nehit')){const m=h.getScreenCTM();if(m&&h.isPointInStroke(p.matrixTransform(m.inverse())))return h}}catch(e){}return null}
+function nEdgesSoon(){if(nRaf)return;nRaf=requestAnimationFrame(()=>{nRaf=0;drawEdges()})}
+function nDelEdge(id){if(!id||!NG.edges.some(e=>e.id===id))return;NG.edges=NG.edges.filter(e=>e.id!==id);nEdgeSel=null;drawEdges();nDirty()}
+function nReach(a,b,seen={}){if(a===b)return true;if(seen[a])return false;seen[a]=1;return NG.edges.some(e=>e.from===a&&nReach(e.to,b,seen))}
+function nConnect(s,p2){const b={nid:p2.closest('.nd').dataset.id,dir:p2.classList.contains('in')?'in':'out',port:p2.dataset.p,ty:p2.dataset.ty};
+ if(b.dir===s.dir||b.ty!==s.ty||b.nid===s.nid)return;const o=s.dir==='out'?s:b,i=s.dir==='in'?s:b;
+ if(NG.edges.some(e=>e.from===o.nid&&e.fromPort===o.port&&e.to===i.nid&&e.toPort===i.port))return;
+ if(nReach(i.nid,o.nid)){showErr(t('n_cycle'));return}
+ NG.edges.push({id:rid(),from:o.nid,fromPort:o.port,to:i.nid,toPort:i.port});nDirty();const target=nById(i.nid),el=$(`.nd[data-id="${i.nid}"]`);if(target&&target.type==='llm'&&el)nRefreshPorts(target,el);if(nById(o.nid)?.type==='llm')nSyncOverrides(o.nid);drawEdges()}
+
+/* canvas interaction */
+/* ---- history (undo / redo) ---- */
+const nState=()=>JSON.stringify({nodes:NG.nodes.map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,data:n.data})),edges:NG.edges,groups:NG.groups});
+function nHistReset(){clearTimeout(nDirty.h);nDirty.h=0;NHIST=[nState()];NHI=0}
+function nHistPush(){const s=nState();if(NHIST[NHI]===s)return;NHIST=NHIST.slice(0,NHI+1);NHIST.push(s);if(NHIST.length>100)NHIST.shift();NHI=NHIST.length-1}
+function nHistFlush(){if(nDirty.h){clearTimeout(nDirty.h);nDirty.h=0;nHistPush()}}
+function nRestore(s){const g=JSON.parse(s);NG.nodes=g.nodes;NG.edges=g.edges;NG.groups=g.groups||[];NG.sel=new Set();NG.dirty=true;renderNodes();nDirty.h&&clearTimeout(nDirty.h);nDirty.h=0}
+function nUndo(){if(NG.busy)return;nHistFlush();if(NHI>0){NHI--;nRestore(NHIST[NHI])}}
+function nRedo(){if(NG.busy)return;nHistFlush();if(NHI<NHIST.length-1){NHI++;nRestore(NHIST[NHI])}}
+
+/* ---- groups (colored frames) ---- */
+const GCOL=['#7c6cff','#3cc4b8','#f3c478','#ff777e','#6ec27a','#5aa9ff','#ff9ec4','#9aa3b8'];
+const nInside=(g,n)=>{const el=$(`.nd[data-id="${n.id}"]`),w=el?el.offsetWidth:NW,h=el?el.offsetHeight:120,cx=n.x+w/2,cy=n.y+h/2;return cx>=g.x&&cx<=g.x+g.w&&cy>=g.y&&cy<=g.y+g.h};
+function addGroupEl(g){const d=document.createElement('div');d.className='grp'+(NG.sel.has(g.id)?' sel':'');d.dataset.id=g.id;
+ d.style.cssText=`left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px;--gc:${g.color}`;
+ d.innerHTML=`<div class="gh"><input class="gt" maxlength="80" placeholder="${esc(t('n_group_title'))}"><input class="gn" maxlength="200" placeholder="${esc(t('n_group_note'))}"><input type="color" class="gc" title="${esc(t('n_group_color'))}"><button class="g" title="${esc(t('del'))}">×</button></div><i class="gr"></i>`;
+ const ti=$('.gt',d),no=$('.gn',d),co=$('.gc',d);ti.value=g.title||'';no.value=g.note||'';co.value=g.color;
+ ti.oninput=()=>{g.title=ti.value;nDirty()};no.oninput=()=>{g.note=no.value;nDirty()};co.oninput=()=>{g.color=co.value;d.style.setProperty('--gc',g.color);nDirty()};
+ $('button',d).onclick=()=>{NG.groups=NG.groups.filter(x=>x!==g);d.remove();NG.sel.delete(g.id);nDirty()};
+ $('#ngroups').append(d)}
+function nAddGroup(x,y,w,h){const g={id:rid(),x:nSnap(x),y:nSnap(y),w:Math.max(GRID*6,nSnap(w||GRID*20)),h:Math.max(GRID*4,nSnap(h||GRID*14)),color:GCOL[NG.groups.length%GCOL.length],title:t('n_group'),note:''};NG.groups.push(g);addGroupEl(g);nSel(g.id);nDirty();return g}
+function nGroupSel(){const ns=NG.nodes.filter(n=>NG.sel.has(n.id));if(!ns.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ ns.forEach(n=>{const el=$(`.nd[data-id="${n.id}"]`);x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+(el?el.offsetWidth:NW));y1=Math.max(y1,n.y+(el?el.offsetHeight:140))});
+ const P=GRID*2;nAddGroup(x0-P,y0-P-GRID*2,x1-x0+P*2,y1-y0+P*2+GRID*2)}
+
+/* ---- delete / copy / paste ---- */
+function nDelSel(){const ids=[...NG.sel];if(!ids.length)return;
+ ids.forEach(id=>{if(nById(id))nDelNode(id,true);else{NG.groups=NG.groups.filter(g=>g.id!==id);const e=$(`.grp[data-id="${id}"]`);if(e)e.remove();NG.sel.delete(id)}});drawEdges();nDirty()}
+function nCopy(){const ids=new Set(NG.sel);NG.groups.filter(g=>ids.has(g.id)).forEach(g=>NG.nodes.forEach(n=>{if(nInside(g,n))ids.add(n.id)}));
+ const nodes=NG.nodes.filter(n=>ids.has(n.id)),gs=NG.groups.filter(g=>ids.has(g.id));if(!nodes.length&&!gs.length)return;
+ NCLIP=JSON.parse(JSON.stringify({nodes:nodes.map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,data:n.data})),groups:gs,edges:NG.edges.filter(e=>ids.has(e.from)&&ids.has(e.to))}));
+ NCLIP.nodes.forEach(n=>{if(NT[n.type].cat==='ai'){delete n.data.res;delete n.data.cost;delete n.data.costA}});NPASTE=0}
+function nPaste(){if(!NCLIP)return;NPASTE++;const off=GRID*2*NPASTE,map={},c=JSON.parse(JSON.stringify(NCLIP)),sel=new Set();
+ c.groups.forEach(g=>{g.id=rid();g.x+=off;g.y+=off;NG.groups.push(g);sel.add(g.id)});
+ c.nodes.forEach(n=>{const o=n.id;n.id=rid();map[o]=n.id;n.x+=off;n.y+=off;NG.nodes.push(n);sel.add(n.id)});
+ c.edges.forEach(e=>NG.edges.push({id:rid(),from:map[e.from],fromPort:e.fromPort,to:map[e.to],toPort:e.toPort}));
+ NG.sel=sel;renderNodes();nDirty()}
+function nDragItems(){const ids=new Set(NG.sel),gs=NG.groups.filter(g=>ids.has(g.id));gs.forEach(g=>NG.nodes.forEach(n=>{if(nInside(g,n))ids.add(n.id)}));
+ return[...NG.nodes.filter(n=>ids.has(n.id)).map(o=>({o,el:$(`.nd[data-id="${o.id}"]`)})),...gs.map(o=>({o,el:$(`.grp[data-id="${o.id}"]`)}))].filter(x=>x.el)}
+
+/* ---- canvas interaction ---- */
+function nBind(){const vp=nvp();let mode=null,st={};
+ const tmp=(e,s)=>{const a=hPos(s.nid,s.dir,s.port),c=toW(e.clientX,e.clientY);$('#ntsvg').innerHTML=a?`<path class="ne" stroke="${PC[s.ty]}" stroke-dasharray="6 5" d="${s.dir==='out'?bez(a,c):bez(c,a)}"/>`:''};
+ const gOf=id=>NG.groups.find(g=>g.id===id);
+vp.addEventListener('pointerdown',e=>{if(e.button!==0)return;const pt=e.target.closest('.pt'),nh=e.target.closest('.nh'),nd=e.target.closest('.nd'),gh=e.target.closest('.gh'),gr=e.target.closest('.gr');
+  const eh=e.target.closest('.nehit')||(!nd&&!pt&&!gh&&!gr?edgeHitAt(e.clientX,e.clientY):null),nr=e.target.closest('.nr');if(eh){e.preventDefault();nSel(null);nEdgeSel=eh.dataset.e;drawEdges();return}
+  if(pt){e.preventDefault();mode='link';st={nid:nd.dataset.id,dir:pt.classList.contains('in')?'in':'out',port:pt.dataset.p,ty:pt.dataset.ty};nSel(st.nid);vp.setPointerCapture(e.pointerId);return}
+  if(gh&&e.target.closest('input,button')){nSel(gh.closest('.grp').dataset.id);return}
+  if(gh){e.preventDefault();const id=gh.closest('.grp').dataset.id;if(e.shiftKey)nSel(id,true);else if(!NG.sel.has(id))nSel(id);
+   const g=gOf(id),p=toW(e.clientX,e.clientY);mode='drag';st={n:g,ox:p.x-g.x,oy:p.y-g.y,items:nDragItems(),moved:false};vp.setPointerCapture(e.pointerId);return}
+  if(gr){e.preventDefault();const g=gOf(gr.closest('.grp').dataset.id),p=toW(e.clientX,e.clientY);mode='size';st={g,ox:p.x-(g.x+g.w),oy:p.y-(g.y+g.h),moved:false};nSel(g.id);vp.setPointerCapture(e.pointerId);return}
+  if(nr){e.preventDefault();const n=nById(nd.dataset.id),p=toW(e.clientX,e.clientY);nSel(n.id);mode='sizeNode';st={n,ox:p.x-(n.x+nd.offsetWidth),oy:p.y-(n.y+nd.offsetHeight),moved:false};vp.setPointerCapture(e.pointerId);return}
+  if(nh&&!e.target.closest('button')){e.preventDefault();const id=nd.dataset.id;if(e.shiftKey)nSel(id,true);else if(!NG.sel.has(id))nSel(id);
+   const n=nById(id),p=toW(e.clientX,e.clientY);mode='drag';st={n,ox:p.x-n.x,oy:p.y-n.y,items:nDragItems(),moved:false};nd.style.zIndex=++NZ;vp.setPointerCapture(e.pointerId);return}
+  if(nd){if(e.shiftKey)nSel(nd.dataset.id,true);else if(!NG.sel.has(nd.dataset.id))nSel(nd.dataset.id);nd.style.zIndex=++NZ;return}
+  if(e.target.closest('.nehit'))return;nEdgeSel=null;drawEdges();
+  if(e.shiftKey){e.preventDefault();const b=document.createElement('div');b.className='nbox';vp.append(b);mode='box';st={x:e.clientX,y:e.clientY,b,r:vp.getBoundingClientRect(),base:new Set(NG.sel)};vp.setPointerCapture(e.pointerId);return}
+  mode='pan';st={x:e.clientX-NG.view.x,y:e.clientY-NG.view.y};nSel(null);vp.setPointerCapture(e.pointerId)});
+ vp.addEventListener('pointermove',e=>{if(!mode)return;
+  if(mode==='pan'){NG.view.x=e.clientX-st.x;NG.view.y=e.clientY-st.y;applyView()}
+  else if(mode==='drag'){const p=toW(e.clientX,e.clientY),x=nSnap(p.x-st.ox),y=nSnap(p.y-st.oy),dx=x-st.n.x,dy=y-st.n.y;
+   if(dx||dy){st.moved=true;st.items.forEach(({o,el})=>{o.x+=dx;o.y+=dy;el.style.left=o.x+'px';el.style.top=o.y+'px'});drawEdges()}}
+  else if(mode==='size'){const p=toW(e.clientX,e.clientY),g=st.g,el=$(`.grp[data-id="${g.id}"]`);g.w=Math.max(GRID*6,nSnap(p.x-st.ox-g.x));g.h=Math.max(GRID*4,nSnap(p.y-st.oy-g.y));el.style.width=g.w+'px';el.style.height=g.h+'px';st.moved=true}
+  else if(mode==='sizeNode'){const p=toW(e.clientX,e.clientY),n=st.n,el=$(`.nd[data-id="${n.id}"]`),w=Math.max(240,nSnap(p.x-st.ox-n.x)),h=Math.max(160,nSnap(p.y-st.oy-n.y));n.data.w=w;n.data.h=h;el.style.width=w+'px';el.style.height=h+'px';st.moved=true;nEdgesSoon()}
+  else if(mode==='box'){const x0=Math.min(st.x,e.clientX),y0=Math.min(st.y,e.clientY);Object.assign(st.b.style,{left:x0-st.r.left+'px',top:y0-st.r.top+'px',width:Math.abs(e.clientX-st.x)+'px',height:Math.abs(e.clientY-st.y)+'px'})}
+  else if(mode==='link')tmp(e,st)});
+ const end=e=>{
+  if(mode==='link'){const el=document.elementFromPoint(e.clientX,e.clientY),p2=el&&el.closest&&el.closest('.pt');$('#ntsvg').innerHTML='';if(p2&&e.type==='pointerup')nConnect(st,p2)}
+  if(mode==='box'){const a=toW(Math.min(st.x,e.clientX),Math.min(st.y,e.clientY)),b=toW(Math.max(st.x,e.clientX),Math.max(st.y,e.clientY)),sel=new Set(st.base);
+   NG.nodes.forEach(n=>{const el=$(`.nd[data-id="${n.id}"]`);if(el&&n.x<b.x&&n.x+el.offsetWidth>a.x&&n.y<b.y&&n.y+el.offsetHeight>a.y)sel.add(n.id)});
+   NG.groups.forEach(g=>{if(g.x>=a.x&&g.y>=a.y&&g.x+g.w<=b.x&&g.y+g.h<=b.y)sel.add(g.id)});NG.sel=sel;nSelDraw();st.b.remove()}
+  if((mode==='drag'||mode==='size'||mode==='sizeNode')&&st.moved)nDirty();mode=null};
+ vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);
+ vp.addEventListener('wheel',e=>{if(e.target.closest('textarea,.ntxt,select'))return;e.preventDefault();const v=NG.view,r=vp.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,z0=v.z,z1=Math.max(.06,Math.min(3.5,z0*(e.deltaY<0?1.1:1/1.1)));v.x=mx-(mx-v.x)*z1/z0;v.y=my-(my-v.y)*z1/z0;v.z=z1;applyView()},{passive:false});
+ vp.addEventListener('dblclick',e=>{const h=e.target.closest('.nehit');if(h)nDelEdge(h.dataset.e)});
+ vp.addEventListener('dragover',e=>e.preventDefault());
+ vp.addEventListener('drop',e=>{const ty=e.dataTransfer.getData('text/mattnode');if(!ty||(!NT[ty]&&ty!=='group'))return;e.preventDefault();const p=toW(e.clientX,e.clientY);
+  if(ty==='group')nAddGroup(p.x-GRID*10,p.y-GRID);else nAdd(ty,p.x-NW/2,p.y-30)})}
+/* hotkeys: layout independent (e.code), so they also work with the Russian keyboard layout */
+const nTyping=()=>/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')||document.querySelector('dialog[open]');
+document.addEventListener('keydown',e=>{if(tab!=='nodes')return;const c=e.ctrlKey||e.metaKey,k=e.code;
+ if(c&&k==='KeyS'){e.preventDefault();nSave();return}
+ if(nTyping())return;
+ if(c&&k==='KeyZ'){e.preventDefault();e.shiftKey?nRedo():nUndo()}
+ else if(c&&k==='KeyY'){e.preventDefault();nRedo()}
+ else if(c&&k==='KeyC'){e.preventDefault();nCopy()}
+ else if(c&&k==='KeyX'){e.preventDefault();nCopy();nDelSel()}
+ else if(c&&k==='KeyV'){e.preventDefault();nPaste()}
+ else if(c&&k==='KeyD'){e.preventDefault();nCopy();nPaste()}
+ else if(c&&k==='KeyA'){e.preventDefault();NG.sel=new Set([...NG.nodes.map(n=>n.id),...NG.groups.map(g=>g.id)]);nSelDraw()}
+ else if(c&&k==='KeyG'){e.preventDefault();nGroupSel()}
+ else if(k==='Delete'||k==='Backspace'){if(nEdgeSel){e.preventDefault();nDelEdge(nEdgeSel)}else if(NG.sel.size){e.preventDefault();nDelSel()}}
+ else if(k==='Escape'){nEdgeSel=null;nSel(null);drawEdges()}});
+function nZoom(f){const v=NG.view,r=nvp().getBoundingClientRect(),mx=r.width/2,my=r.height/2,z0=v.z,z1=Math.max(.06,Math.min(3.5,z0*f));v.x=mx-(mx-v.x)*z1/z0;v.y=my-(my-v.y)*z1/z0;v.z=z1;applyView()}
+function nFit(){const vp=nvp();if(!vp||!NG.nodes.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ NG.nodes.forEach(n=>{const el=$(`.nd[data-id="${n.id}"]`);if(!el)return;x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+el.offsetWidth);y1=Math.max(y1,n.y+el.offsetHeight)});
+ const r=vp.getBoundingClientRect(),z=Math.max(.06,Math.min(1.6,(r.width-80)/(x1-x0),(r.height-80)/(y1-y0)));NG.view={z,x:(r.width-(x1-x0)*z)/2-x0*z,y:(r.height-(y1-y0)*z)/2-y0*z};applyView()}
+
+/* execution */
+function valOf(n,port){const D=n.data;if(n.type==='pass')return (D.pass||{})[port]|| (port==='text'?{text:''}:{items:[]});if(n.type==='override'){const v=D.values||{},p=(D.pass||{}).text;return {text:v.enabled&&v.override?String(v.override):String(v.sourceText||(p&&p.text)||'')}}if(n.type==='llm'){const names=nPorts(n,'out').map(x=>x[0]),saved=(D.outValues||{})[port],parsed=saved==null?parseLLMOutputs(D.res||'',names)[port]:saved,many=names.length>1;return {text:parsed==null?(many?'':(D.res||'')):String(parsed)}}if(NT[n.type]?.cat==='util')return (D.pass||{})[port]||(port==='text'?{text:''}:{items:[]});return n.type==='text'?{text:D.text||''}:(n.type==='igen'||n.type==='vgen'||n.type==='audio_gen')?{items:D.res||[]}:{items:D.items||[]}}
+function nIn(id,port,ty){let edges=NG.edges.filter(e=>e.to===id&&e.toPort===port);if(ty==='text'&&port==='prompt'&&edges.some(e=>nById(e.from)?.type==='override'))edges=edges.filter(e=>nById(e.from)?.type==='override');const vs=edges.filter(e=>!nById(e.from)?.data.disabled).map(e=>valOf(nById(e.from),e.fromPort));return ty==='text'?vs.map(v=>v.text).filter(Boolean):vs.flatMap(v=>v.items||[])}
+const nSet=(id,st,x)=>{NRUN[id]={st,...x};nStat(id)};
+function parseLLMOutputs(raw,names){const out={};let obj;try{obj=JSON.parse(String(raw).replace(/^\s*\x60{3}\w*\s*|\s*\x60{3}\s*$/g,''))}catch(e){}if(obj&&typeof obj==='object'&&!Array.isArray(obj)){for(const k of names){const hit=Object.keys(obj).find(x=>x.toLowerCase()===k.toLowerCase());if(hit!=null)out[k]=typeof obj[hit]==='string'?obj[hit]:JSON.stringify(obj[hit])}}if(Object.keys(out).length===names.length)return out;const low=String(raw).toLowerCase();for(const k of names){const a='[start_'+k.toLowerCase()+']',b='[end_'+k.toLowerCase()+']',i=low.indexOf(a),j=i<0?-1:low.indexOf(b,i+a.length);if(i>=0&&j>=0)out[k]=String(raw).slice(i+a.length,j).trim()}let cur=null;const rows={};for(const line of String(raw).split(/\r?\n/)){const z=line.trim(),lo=z.toLowerCase(),k=names.find(x=>lo===x.toLowerCase()||lo.startsWith(x.toLowerCase()+':')||lo.startsWith(x.toLowerCase()+'：'));if(k){cur=k;rows[k]=rows[k]||[];const val=z.slice(k.length).replace(/^\s*[:：]\s*/, '').trim();if(val)rows[k].push(val)}else if(cur)rows[cur].push(line)}for(const k of names)if(out[k]==null&&rows[k])out[k]=rows[k].join('\n').trim();if(!Object.keys(out).length&&names.length===1)out[names[0]]=String(raw);return out}
+function formatScenePrompt(value){let s=String(value||'').replace(/\r\n?/g,'\n').replace(/[ \t]+\n/g,'\n');s=s.replace(/\s+(?=Shot\s+\d+\s*(?:[—:-]|\())/gi,'\n\n').replace(/\s+(?=\d{1,2}:\d{2}(?:[.,]\d+)?\s*[–—-]\s*\d{1,2}:\d{2}(?:[.,]\d+)?\s*:)/g,'\n\n').replace(/\s+(?=(?:CAMERA|ACTION|DIALOGUE|AUDIO|LIGHTING|SOUND|VISUAL|VOICE)\s*:)/gi,'\n\n').replace(/(Shot\s+\d+\s*[—-]\s*\d+(?:\.\d+)?\s*seconds?)[,:.]?\s*/gi,'$1\n');let out='',quote='';for(let i=0;i<s.length;i++){const ch=s[i];out+=ch;if(!quote&&(ch==='“'||ch==='"'))quote=ch==='“'?'”':'"';else if(quote&&ch===quote)quote='';if(!quote&&/[.!?]/.test(ch)){let j=i+1;while(s[j]===' '||s[j]==='\t')j++;if(j>i+1&&/[A-Z0-9]/.test(s[j]||'')){out+='\n';i=j-1}}}return out.replace(/\n{3,}/g,'\n\n').trim()}
+function nSyncOverrides(sourceId){for(const e of NG.edges.filter(x=>x.from===sourceId)){const target=nById(e.to);if(!target||target.type!=='override')continue;const v=target.data.values||(target.data.values={}),source=formatScenePrompt(nIn(target.id,'text','text').join('\n\n'));v.sourceText=source;const el=$(`.nd[data-id="${target.id}"]`);if(!el)continue;const preview=$('.ov-source',el),edit=$('.ov-edit',el);if(preview){preview.value=source;preview._hl?.()}if(edit&&!v.enabled){edit.value=source;edit._hl?.()}}}async function nRunLLM(n){const D=n.data,id=n.id;if(!D.model)throw new Error(t('llm_none'));
+ const inp=nIn(id,'in','text'),raw=(inp.length?inp.join('\n\n'):D.text||'').trim();if(!raw)throw new Error(t('e_prompt'));
+ const resolveVars=value=>String(value||'').replace(/\{\{\s*([^}]+?)\s*\}\}/g,(_,name)=>{const p=cleanField(name),ty=nPortType(n,'in',p);if(ty==='text')return nIn(id,p,'text').join('\n\n');const refs=nIn(id,p,ty);return refs.length?'['+ty+' input attached: '+refs.map(x=>x.file||x.url||'reference').join(', ')+']':''});const idea=resolveVars(raw);
+ const names=nPorts(n,'out').map(x=>x[0]);const outRule=D.outputs?('Return only a valid JSON object with exactly these string keys: '+JSON.stringify(names)+'. Put each output in its matching key. Do not omit keys or add markdown fences.') :'';
+ const imageHandles=NG.edges.filter(e=>e.to===id&&nPortType(n,'in',e.toPort)==='image').map(e=>{const src=nById(e.from),tag=String(src?.data?.elementTag||'').replace(/^@/,'');return tag?`@${tag} is the image attached to input ${e.toPort}.`:''}).filter(Boolean);
+ const handleRule=imageHandles.length?'REFERENCE HANDLES ARE INSTRUCTIONS, NOT DECORATION. Every exact @name below identifies a specific attached image. Interpret each @name as that image, preserve its identity and visible details, and use the exact @name in the generated prompt whenever referring to that element. Never ignore, rename, merge, or substitute a tagged reference.\n'+imageHandles.join('\n'):'';
+ const sys=[D.mode!=='free'?LLM.sys[D.mode]:'',outRule,handleRule,resolveVars(D.sys),...nIn(id,'sys','text')].map(x=>(x||'').trim()).filter(Boolean).join('\n\n');
+ const attachments=nPorts(n,'in').filter(([,ty])=>ty==='image'||ty==='video').flatMap(([port,ty])=>NG.edges.filter(e=>e.to===id&&e.toPort===port).filter(e=>!nById(e.from)?.data.disabled).flatMap(e=>{const src=nById(e.from),tag=String(src?.data?.elementTag||'').replace(/^@/,'');return (valOf(src,e.fromPort).items||[]).map(r=>({port,kind:ty,t:r.t,file:r.file,url:r.url,elementTag:tag}))}));
+ const d=await J('/api/llm/chat','POST',{model:D.model,messages:[...(sys?[{role:'system',content:sys}]:[]),{role:'user',content:idea}],temperature:D.temp,attachments,video_fps:D.video_fps,video_media_resolution:D.video_media_resolution,pipeline_run:NRUNTOKEN},NCTRL?.signal);
+  const rawOut=d.text||'';D.res=D.mode==='free'||D.outputs?(rawOut):promptOnly(rawOut);D.outValues=parseLLMOutputs(rawOut,names);for(const key of Object.keys(D.outValues))if(/(?:KEYFRAME|VIDEO)_PROMPT/i.test(key))D.outValues[key]=formatScenePrompt(D.outValues[key]);nSyncOverrides(id);D.cost=d.cost;D.costA=false;if(!D.res)throw new Error('—')}
+async function nRunGen(n){const D=n.data,id=n.id;let m=S.models.find(x=>x.name===D.model);if(!m)throw new Error(t('n_no_model'));
+ let sc=await nSchema(m.name),P=sc.properties||{},req=sc.required||[];const isI=n.type==='igen',imageRefs=isI&&Number(D.refSlots)>0?Array.from({length:Math.min(12,Number(D.refSlots))},(_,i)=>nIn(id,'ref_'+(i+1),'image')).flat():nIn(id,isI?'ref':'image','image');if(isI&&imageRefs.length&&!Object.entries(P).some(([k,p])=>isRef(k,p)&&refKind(k)==='image')){const choices=S.models.filter(x=>x.kind===m.kind&&x.name!==m.name).sort((a,b)=>Number(/i2i|edit|ref/i.test(b.name))-Number(/i2i|edit|ref/i.test(a.name)));let compatible=null;for(const candidate of choices){const candidateSchema=await nSchema(candidate.name);if(Object.entries(candidateSchema?.properties||{}).some(([k,p])=>isRef(k,p)&&refKind(k)==='image')){compatible={model:candidate,schema:candidateSchema};break}}if(!compatible)throw new Error(`${m.name} does not accept image references. Choose an image-to-image/edit model with an image reference input.`);m=compatible.model;sc=compatible.schema;P=sc.properties||{};req=sc.required||[];D.model=m.name;const modelSelect=$(`.nd[data-id="${id}"] select`);if(modelSelect)modelSelect.value=m.name;nDirty()}
+ const params={},PD=D.params||{};
+ const pr=(nIn(id,'prompt','text').join('\n\n')||D.text||'').trim();if(pr)params.prompt=pr;else if(req.includes('prompt'))throw new Error(t('e_prompt'));
+ nCtl(P).forEach(c=>{if(c.k.startsWith('__'))return;let v=PD[c.k];if(v===undefined)v=c.def;params[c.k]=c.bool?!!v:c.num?Number(v):v});
+ const durationWire=nIn(id,'duration','text').join(' ').trim(),durationValue=Number(durationWire),durationSpec=P.duration||{};if(durationWire&&Number.isFinite(durationValue)){const effective=Array.isArray(durationSpec.enum)&&durationSpec.enum.length?durationSpec.enum.reduce((a,b)=>Math.abs(Number(b)-durationValue)<Math.abs(Number(a)-durationValue)?b:a,durationSpec.enum[0]):Math.max(Number(durationSpec.minimum)||4,Math.min(Number(durationSpec.maximum)||15,durationValue));params.duration=effective;PD.duration=effective;const durationControl=$(`.nd[data-id="${id}"] [data-param="duration"]`);if(durationControl)durationControl.value=effective}
+ const dims=nDims(P);if(dims.length){const tr=PD.__tier!==undefined?PD.__tier:sizeTier(P.size.default||dims[0]),ra=PD.__ratio!==undefined?PD.__ratio:ratioOf(P.size.default||dims[0]),chosen=nBestDim(dims,tr,ra);params.size=isI?nImageSize16(chosen||dims[0]):(chosen||dims[0]);if(chosen){PD.__tier=sizeTier(chosen);PD.__ratio=ratioOf(chosen);for(const k of ['__tier','__ratio']){const el=$(`.nd[data-id="${id}"] [data-param="${k}"]`);if(el)el.value=PD[k]}}}
+ const refs={},multi={};
+ const put=(kind,items)=>{if(!items.length)return;const sl=Object.keys(P).filter(k=>isRef(k,P[k])&&refKind(k)===kind),ks=kind==='image'?sl.filter(k=>!isFrameKey(k)):sl;
+  const arrayKey=ks.find(x=>typ(P[x])==='array');if(arrayKey){const limit=P[arrayKey].maxItems||(/seedream-4\.5-ref2i/i.test(m.name)&&arrayKey==='images'?10:12);if(items.length>limit)throw new Error(`${m.name} accepts at most ${limit} ${kind} reference(s); ${items.length} are connected. Remove extras or choose a model with a higher limit.`);refs[arrayKey]=items.map(r=>({t:r.t,file:r.file}));multi[arrayKey]=true;return}
+  if(kind==='image'){const slots=ks.filter(x=>typ(P[x])!=='array');if(!slots.length)throw new Error(t('n_noslot',{x:t('p_'+kind),m:m.name}));if(items.length>slots.length)throw new Error(`${m.name} accepts ${slots.length} direct image reference slot(s), but this node has ${items.length} reference images connected. The extra references were not discarded.`);items.forEach((r,i)=>{refs[slots[i]]=[{t:r.t,file:r.file}];multi[slots[i]]=false});return}
+  const k=ks[0];if(!k)throw new Error(t('n_noslot',{x:t('p_'+kind),m:m.name}));refs[k]=items.slice(0,1).map(r=>({t:r.t,file:r.file}));multi[k]=false};
+ put('image',imageRefs);if(!isI){put('video',nIn(id,'video','video'));put('audio',nIn(id,'audio','audio'))}
+ for(const k in P)if(isRef(k,P[k])&&req.includes(k)&&!refs[k])throw new Error(t('e_ref_req',{x:k}));
+ const imageAliases=NG.edges.filter(e=>e.to===id&&nPortType(n,'in',e.toPort)==='image').map(e=>{const src=nById(e.from),tag=String(src?.data?.elementTag||'').replace(/^@/,'');return tag?`image input ${e.toPort} = @${tag}`:''}).filter(Boolean);
+  if(imageAliases.length&&params.prompt)params.prompt='IMPORTANT: An @handle is a binding to a specific attached reference image, not decorative text. Use every tagged image according to its exact @handle; preserve the referenced identity, product design, colors, shape, and other visible details. Do not ignore, rename, merge, or substitute tagged elements. Reference mapping: '+imageAliases.join('; ')+'.\n\n'+params.prompt;
+ const r=await J('/api/generate','POST',{endpoint:m.endpoint,kind:m.kind,model:m.name,params,refs,multi,shown_prompt:pr,project:apId(),pipeline_run:NRUNTOKEN},NCTRL?.signal);
+ for(;;){if(NG.cancelled)throw new Error(t('n_cancelled'));await sleep(1200);const j=await J('/api/jobs/'+r.id,'GET',null,NCTRL?.signal);
+  if(j.done){if(j.status!=='done'||j.error)throw new Error(jobErr(j)||'error');D.cost=j.cost;D.costA=j.cost_approx;D.res=(j.files||[]).map(f=>({t:'asset',file:f.file,kind:f.kind}));if(!D.res.length)throw new Error(t('e_nourl',{x:''}));break}
+  nSet(id,'run',{txt:t('st_'+j.status)+(j.est?' · ≈'+usd(j.est)+' '+t('reserved'):'')})}
+ refresh()}
+function nEv(id,memo,all){if(memo[id])return memo[id];
+ return memo[id]=(async()=>{const n=nById(id);if(!n)return;if(n.data.disabled){nSet(id,'idle',{txt:t('n_skipped')});return}const T=NT[n.type];
+  try{await Promise.all([...new Set(NG.edges.filter(e=>e.to===id).map(e=>e.from))].map(u=>nEv(u,memo,all)));
+   if(n.type==='timeline'){EDITOR={clips:nIn(id,'videos','video'),audio:nIn(id,'audio','audio'),settings:{...n.data}};setTab('editor');return}if(T.cat==='util'){const D=n.data,v=D.values||{};D.pass=D.pass||{};if(n.type==='concat'){const count=Math.max(1,Math.min(16,Number(v.count)||6)),parts=Array.from({length:count},(_,i)=>nIn(id,'video_'+(i+1),'video'));if(v.skip_on_empty===false&&parts.some((x,i)=>!x.length&&!NG.edges.some(e=>e.to===id&&e.toPort==='video_'+(i+1)&&nById(e.from)?.data.disabled)))throw new Error('Concat Videos: заполните все входы или включите пропуск пустых.');D.pass.videos={items:parts.flat()}}else if(n.type==='collect'){const count=Math.max(1,Math.min(16,Number(v.count)||6));D.pass.images={items:Array.from({length:count},(_,i)=>nIn(id,'image_'+(i+1),'image')).flat()}}else if(n.type==='trim'){D.pass.video={items:nIn(id,'video','video').map(x=>({...x,start:Number(v.start)||0,end:Number(v.end)||0}))}}else if(n.type==='override'){const source=nIn(id,'text','text').join('\n\n');v.sourceText=source;D.values=v;const nd=$(`.nd[data-id="${id}"]`),preview=$('.ov-source',nd),edit=$('.ov-edit',nd);if(preview){preview.value=source;preview._hl?.()}if(edit&&!v.enabled){edit.value=source;edit._hl?.()};D.pass.text={text:v.enabled&&v.override?String(v.override):source};nDirty()}else for(const [p,ty] of T.ins)D.pass[p]=ty==='text'?{text:nIn(id,p,'text').join('\n\n')}:{items:nIn(id,p,ty)};return}if(T.cat!=='ai')return;const r=n.data.res,has=Array.isArray(r)?r.length>0:!!r;if(!(all||id===memo._t)&&has)return;
+   nSet(id,'run');if(n.type==='llm')await nRunLLM(n);else if(n.type==='audio_gen')await nRunAudio(n);else await nRunGen(n);nSet(id,'done');nDirty()}
+  catch(e){if(!e.nid){e.nid=id;nSet(id,NG.cancelled?'idle':'error',NG.cancelled?{txt:t('n_cancelled')}:{err:e.message})}else if(NRUN[id]&&NRUN[id].st==='run')nSet(id,'idle');throw e}})()}
+function drawBusy(){const b=$('#nRun');if(b)b.disabled=NG.busy;const c=$('#nCancel');if(c)c.disabled=!NG.busy;document.querySelectorAll('.nrun').forEach(x=>{const id=x.closest('.nd')?.dataset.id;x.disabled=NG.busy||!!nById(id)?.data.disabled})}
+async function nRunAll(){if(NG.busy)return;if(NSESSION_READONLY)await nSessionFork();NG.busy=true;NG.cancelled=false;NRUNTOKEN=rid()+Date.now().toString(36);NCTRL=new AbortController();drawBusy();const memo={};const r=await Promise.allSettled(NG.nodes.map(n=>nEv(n.id,memo,true)));NG.busy=false;drawBusy();const f=r.find(x=>x.status==='rejected');if(f&&!NG.cancelled)showErr(f.reason.message)}
+async function nRunOne(id){if(NG.busy)return;if(NSESSION_READONLY)await nSessionFork();NG.busy=true;NG.cancelled=false;NRUNTOKEN=rid()+Date.now().toString(36);NCTRL=new AbortController();drawBusy();try{await nEv(id,{_t:id},false)}catch(e){if(!NG.cancelled)showErr(e.message)}NG.busy=false;drawBusy()}
+async function nCancel(){if(!NG.busy)return;NG.cancelled=true;try{await J('/api/jobs/cancel','POST',{run_id:NRUNTOKEN})}catch(e){}NCTRL?.abort();NG.busy=false;drawBusy()}
+
+/* pipes: new / save / open / json */
+function nLoad(g,name,id,sessionId=null){const ok=(arr,p,ty,dir)=>arr.some(x=>x[0]===p&&x[1]===ty);
+ NG.nodes=(g.nodes||[]).filter(n=>n&&(NT[n.type]||(n.type==='pass'&&EXTNODES[n.data?.externalType]))).map(n=>{const ext=n.data?.externalType,type=n.type==='pass'&&EXTNODES[ext]?EXTNODES[ext]:n.type,data={...NT[type].def(),...(n.data||{})};if(['trim','concat','collect','override'].includes(type)){data.values=data.values||{...(data.pass||{}),...(ext==='prompt_override'?{enabled:data.enabled,override:data.override}:{})};data.externalType=ext||NT[type].def().externalType}if(type==='concat'||type==='collect')data.values.count=Math.max(Number(data.values.count)||0,(g.edges||[]).filter(e=>String(e.target)===String(n.id)).length);return{id:String(n.id||rid()),type,x:+n.x||0,y:+n.y||0,data}});
+ const by=id=>NG.nodes.find(n=>n.id===id);
+ const oldCounts={};NG.edges=(g.edges||[]).map(e=>{const a=by(String(e.from)),b=by(String(e.to));let fp=a?.type==='video'&&e.fromPort==='out'?'video':a?.type==='image'&&e.fromPort==='out'?'image':a?.type==='audio'&&e.fromPort==='out'?'audio':e.fromPort,tp=e.toPort;if(a?.type==='concat'&&fp==='video')fp='videos';if(a?.type==='collect'&&fp==='image')fp='images';if(b?.type==='concat'&&!/^video_\d+$/.test(String(tp))){const k='c'+b.id;oldCounts[k]=(oldCounts[k]||0)+1;tp='video_'+oldCounts[k]}if(b?.type==='collect'&&!/^image_\d+$/.test(String(tp))){const k='i'+b.id;oldCounts[k]=(oldCounts[k]||0)+1;tp='image_'+oldCounts[k]}return{...e,fromPort:fp,toPort:tp}}).filter(e=>{const a=by(String(e.from)),b=by(String(e.to));if(!a||!b)return false;const o=nPorts(a,'out').find(x=>x[0]===e.fromPort),i=nPorts(b,'in').find(x=>x[0]===e.toPort);return o&&i&&o[1]===i[1]}).map(e=>({id:e.id||rid(),from:String(e.from),fromPort:e.fromPort,to:String(e.to),toPort:e.toPort}));
+ NG.view=g.view&&isFinite(g.view.z)&&g.view.z>0?{x:+g.view.x||0,y:+g.view.y||0,z:g.view.z}:{x:60,y:60,z:1};NG.snap=g.snap!==false;NG.name=name!=null?name:(g.name||'');NG.id=id||null;NG.sessionScope=g.session_scope||(id?'pipe:'+id:'graph:'+String(NG.name||'draft').trim().toLowerCase().slice(0,120));NSESSION=sessionId||'';NSESSION_READONLY=false;NG.dirty=false;NG.sel=new Set();nEdgeSel=null;NRUN={};NG.groups=(g.groups||[]).filter(x=>x&&isFinite(x.x)&&isFinite(x.y)).map(x=>({id:String(x.id||rid()),x:+x.x,y:+x.y,w:Math.max(GRID*6,+x.w||GRID*20),h:Math.max(GRID*4,+x.h||GRID*14),color:/^#[0-9a-f]{6}$/i.test(x.color||'')?x.color:GCOL[0],title:String(x.title||''),note:String(x.note||'')}));nHistReset();
+ NG.nodes.filter(n=>n.type==='llm').forEach(n=>nSyncOverrides(n.id));if(tab==='nodes')renderNodes()}
+const nConfirm=()=>!NG.dirty||confirm(t('n_unsaved'));
+function nNew(){if(!nConfirm())return;try{localStorage.removeItem('mattai_pipe_draft')}catch(e){}J('/api/config','POST',{pipe_cur:''}).catch(()=>{});nLoad({nodes:[],edges:[]},'',null)}
+async function nPipes(){try{NPIPES=(await J('/api/pipes')).pipes||[]}catch(e){NPIPES=[]}drawPipeSel()}
+function drawPipeSel(){const s=$('#nPipes');if(!s)return;s.innerHTML=`<option value="">${esc(t('n_pipes'))}</option>`+NPIPES.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');s.value=NG.id&&NPIPES.some(p=>p.id===NG.id)?NG.id:'';const d=$('#nDel');if(d)d.disabled=!NG.id}
+async function nSave(){try{const name=(NG.name||'').trim()||t('n_untitled');NG.name=name;const nm=$('#nName');if(nm)nm.value=name;
+ const r=await J('/api/pipes','POST',{id:NG.id,name,graph:nSer()});NG.id=r.id;NG.sessionScope=NG.sessionScope||'pipe:'+r.id;NG.dirty=false;const d=$('#nDirty');if(d)d.textContent='';try{localStorage.removeItem('mattai_pipe_draft')}catch(e){}J('/api/config','POST',{pipe_cur:r.id}).catch(()=>{});await nPipes();showErr(t('n_saved'))}catch(e){showErr(netMsg(e))}}
+function nOpen(id){if(!id)return drawPipeSel();const p=NPIPES.find(x=>x.id===id);if(!p)return;if(!nConfirm())return drawPipeSel();J('/api/config','POST',{pipe_cur:id}).catch(()=>{});nLoad(p.graph,p.name,p.id)}
+async function nRename(){if(!NG.id){showErr(t('n_rename_saved'));return}const name=prompt(t('n_rename_prompt'),NG.name||'');if(name==null)return;const clean=name.trim();if(!clean){showErr(t('n_rename_prompt'));return}NG.name=clean.slice(0,60);$('#nName').value=NG.name;await nSave()}
+async function nDelPipe(){if(!NG.id||!confirm(t('n_del_confirm')))return;try{await J('/api/pipes/'+NG.id,'DELETE');J('/api/config','POST',{pipe_cur:''}).catch(()=>{});NG.id=null;await nPipes();nDirty()}catch(e){showErr(e.message)}}
+function nExport(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(nSer(),null,1)],{type:'application/json'}));a.download=((NG.name||'pipe').replace(/[^\w\u0400-\u04FF.-]+/g,'_')||'pipe')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function timelineInputPort(h){const x=String(h||'').toLowerCase();return /audio/.test(x)?'audio':'videos'}
+async function nImport(f){if(!f)return;let g;try{g=JSON.parse(await f.text())}catch(e){}if(!g||!Array.isArray(g.nodes)||!Array.isArray(g.edges||[])){showErr(t('n_bad_json'));return}
+ if(g.v===1&&g.nodes.length&&g.nodes.every(n=>n&&NT[n.type])&&(g.edges||[]).every(e=>e&&e.from!=null&&e.to!=null)){if(!nConfirm())return;nLoad(g,g.name||f.name.replace(/\.json$/i,''),null);requestAnimationFrame(()=>nFit());nDirty();return}
+ const convert=EXTNODES;
+ const ids=new Set(g.nodes.map(n=>String(n.id))),nodes=[],types={},extLabels={llm_json:'LLM Structured',gemini_generate:'Image Generator',higgsfield_video:'Video Generator',trim_video:'Trim Video',concat_videos:'Concat Videos',collect_images:'Collect Images',shot_detector:'Shot Detector',prompt_override:'Prompt Override',timeline_output:'Timeline Output'};
+ for(const x of g.nodes){const type=convert[x.type];if(!type||!NT[type])continue;types[x.id]=type;const v=x.data?.values||{},data={...NT[type].def(),label:v.label||extLabels[x.type]||x.type};
+  if(type==='pass'){data.label=v.label||extLabels[x.type]||x.type;data.externalType=x.type;data.override=v.override||'';data.enabled=v.enabled!==false;data.values={...v}}
+  if(['trim','concat','collect','override'].includes(type)){data.values={...v};data.label=v.label||extLabels[x.type]||x.type}
+  if(type==='timeline')Object.assign(data,{format:v.format||'9:16',default_duration:v.default_duration||30000,default_model:v.default_model||'',default_last_frame:v.default_last_frame||'none',default_resolution:v.default_resolution||'720p',default_aspect_ratio:v.default_aspect_ratio||v.format||'9:16',extra_audio_count:v.extra_audio_count||0})
+  if(type==='text')data.text=v.text||v.prompt||'';
+  if(type==='audio_gen'){data.model=v.model||data.model;data.voice=v.voice||data.voice;data.text=v.text||v.prompt||''}
+  if(type==='video'||type==='image'){const url=v.file||v.url;if(url)data.items=[{t:'url',file:url,url,kind:type}]}
+  if(type==='llm'){data.model=v.model||'';data.text=x.type==='shot_detector'?(v.describe_prompt||'Describe each detected shot in order, with start and end timestamps.'):(v.prompt||v.text||'');data.sys=v.system||'';data.mode='free';data.outputs=v.outputs||((g.edges||[]).filter(e=>String(e.source)===String(x.id)).map(e=>e.sourceHandle).filter(Boolean).join('\n'))||'out';data.inputs=[...new Set([...String(data.text||'').matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)].map(m=>m[1]))];data.video_fps=v.video_fps||'';data.video_media_resolution=v.video_media_resolution||'high';if(x.type==='shot_detector'){data.inputs=[...new Set([...(data.inputs||[]),'video'])];data.video_fps=v.fps||1;data.video_media_resolution='high'}if(data.model&&!S.llm.includes(data.model)){const alias=S.llm.find(m=>m.split('/').pop()===data.model);if(alias)data.model=alias;else{data.importedModel=data.model;data.model=''}}}
+  if(type==='igen'||type==='vgen'){data.model=v.model||v.higgsfield_model||'';data.text=v.prompt||'';data.params={...v};delete data.params.model;delete data.params.prompt;delete data.params.label;if(data.model&&!S.models.some(m=>m.name===data.model&&m.kind===(type==='igen'?'image':'video'))){data.importedModel=data.model;data.model=''}}
+  nodes.push({id:String(x.id),type,x:+(x.position?.x??x.x)||0,y:+(x.position?.y??x.y)||0,data});}
+ for(const e of g.edges||[]){const target=nodes.find(n=>n.id===String(e.target));if(target?.type==='llm'&&e.targetHandle){target.data.inputs=[...new Set([...(target.data.inputs||[]),cleanField(e.targetHandle)])]}}
+ const handle=(node,raw,dir)=>{const ty=types[node.id],name=String(raw||'').trim(),h=name.toLowerCase();if(ty==='timeline')return timelineInputPort(h);if(ty==='concat')return dir==='out'?'videos':/^video_\d+$/.test(h)?h:'video_1';if(ty==='collect')return dir==='out'?'images':/^image_\d+$/.test(h)?h:'image_1';if(ty==='trim')return 'video';if(ty==='override')return 'text';if(ty==='audio_gen')return dir==='out'?'out':'prompt';if(ty==='pass'){if(/audio/.test(h))return 'audio';if(/image|images/.test(h))return 'image';if(/video|videos|clip/.test(h))return 'video';return 'text'}if(ty==='llm')return dir==='out'?cleanField(name):name?cleanField(name):'in';if(dir==='out'&&['video','image','audio'].includes(ty))return ty;if(dir==='out')return 'out';if(ty==='igen')return /prompt/.test(h)?'prompt':'ref';if(ty==='vgen')return /prompt/.test(h)?'prompt':/image/.test(h)?'image':/audio/.test(h)?'audio':'video';return 'out'};
+ const edges=[];for(const e of g.edges||[]){if(!types[e.source]||!types[e.target])continue;const from=String(e.source),to=String(e.target),fromPort=handle({id:from},e.sourceHandle,'out'),toPort=handle({id:to},e.targetHandle,'in');if(nPorts({type:types[from],data:nodes.find(n=>n.id===from)?.data||{}},'out').some(p=>p[0]===fromPort)&&nPorts({type:types[to],data:nodes.find(n=>n.id===to)?.data||{}},'in').some(p=>p[0]===toPort))edges.push({id:e.id||rid(),from,fromPort,to,toPort})}
+ if(!nodes.length){showErr(t('n_foreign',{n:g.nodes.length,x:[...new Set(g.nodes.map(n=>n.type))].join(', ')}));return}if(!nConfirm())return;
+ const minX=Math.min(...nodes.map(n=>n.x)),minY=Math.min(...nodes.map(n=>n.y));nodes.forEach(n=>{n.x=(n.x-minX)*.3;n.y=(n.y-minY)*.3});
+ nLoad({nodes,edges,groups:[]},g.name||f.name.replace(/\.json$/i,''),null);requestAnimationFrame(()=>nFit());nDirty()}
+function nTemplate(){if(!nConfirm())return;const E=(a,ap,b,bp)=>({id:rid(),from:a,fromPort:ap,to:b,toPort:bp});
+ const g={nodes:[{id:'t1',type:'text',x:0,y:0,data:{text:'UGC-ролик: девушка в домашней обстановке показывает и хвалит продукт, говорит в камеру, живая речь.'}},
+  {id:'l1',type:'llm',x:384,y:0,data:{mode:'image'}},{id:'ig',type:'igen',x:768,y:0,data:{}},
+  {id:'l2',type:'llm',x:384,y:480,data:{mode:'video'}},{id:'vg',type:'vgen',x:1152,y:120,data:{}}],
+  edges:[E('t1','out','l1','in'),E('l1','out','ig','prompt'),E('t1','out','l2','in'),E('l2','out','vg','prompt'),E('ig','out','vg','image')]};
+ nLoad(g,t('n_tpl'),null);nDirty()}
+
+/* tab */
+function renderNodes(){
+ $('#main').innerHTML=`<div class="ntool"><input type="text" id="nName" placeholder="${esc(t('n_name_ph'))}"><span class="dirty" id="nDirty">${NG.dirty?'●':''}</span><select id="nPipes"></select><select id="nSessions" title="${esc(t('n_sessions'))}"></select><button class="g" id="nNewSession">${t('n_new_session')}</button><button class="g d" id="nDel" title="${esc(t('n_delpipe'))}">🗑 ${esc(t('n_delpipe'))}</button>
+  <button class="g" id="nNew">${t('n_new')}</button><button class="g" id="nRename">${t('n_rename')}</button><button class="b" id="nSave" style="padding:7px 16px;font-size:13px">${t('n_save')}</button><button class="g" id="nImp">${t('n_import')}</button><button class="g" id="nExp">${t('n_export')}</button><button class="g" id="nTpl">${t('n_tpl')}</button>
+  <span class="est" id="nTot"></span><span class="sp"></span><label class="chk" style="padding:0"><input type="checkbox" id="nSnap" ${NG.snap?'checked':''}><span class="note">${t('n_snap')}</span></label>
+  <button class="g" id="nCatB">${t('n_catalog')}</button><button class="g" id="nZm">−</button><button class="g" id="nZp">+</button><button class="g" id="nUndo" title="Ctrl+Z">↶</button><button class="g" id="nRedo" title="Ctrl+Shift+Z">↷</button><button class="g" id="nFit">${t('n_fit')}</button><button class="b" id="nRun" style="padding:7px 16px;font-size:13px">${t('n_runall')}</button><button class="g d" id="nCancel" title="Отмена предотвращает ещё не отправленные запросы. Если провайдер уже принял генерацию, он может списать оплату." disabled>${t('n_cancel')}</button></div>
+  <div class="nwrap"><div class="ncat" id="ncat" ${NG.cat?'':'style="display:none"'}></div><div class="nvp" id="nvp"><div class="nworld" id="nworld"><div id="ngroups"></div><svg class="nsvg" id="nsvg"></svg><div id="nnodes"></div><svg class="nsvg" id="ntsvg"></svg></div><div class="nhint">${esc(t('n_hint'))}</div></div></div><input type="file" id="nFi" accept=".json,application/json" hidden>`;
+ $('#nName').value=NG.name;$('#nName').oninput=e=>{NG.name=e.target.value;nDirty()};
+ $('#nPipes').onchange=e=>nOpen(e.target.value);$('#nSessions').onchange=e=>nSessionOpen(e.target.value);$('#nNewSession').onclick=nNewSession;$('#nDel').onclick=nDelPipe;$('#nNew').onclick=nNew;$('#nRename').onclick=nRename;$('#nSave').onclick=nSave;$('#nExp').onclick=nExport;$('#nTpl').onclick=nTemplate;
+ $('#nImp').onclick=()=>$('#nFi').click();$('#nFi').onchange=e=>{nImport(e.target.files[0]);e.target.value=''};
+ $('#nSnap').onchange=e=>{NG.snap=e.target.checked;nDirty()};$('#nCatB').onclick=()=>{NG.cat=!NG.cat;$('#ncat').style.display=NG.cat?'':'none'};
+ $('#nUndo').onclick=nUndo;$('#nRedo').onclick=nRedo;$('#nZm').onclick=()=>nZoom(1/1.2);$('#nZp').onclick=()=>nZoom(1.2);$('#nFit').onclick=nFit;$('#nRun').onclick=nRunAll;$('#nCancel').onclick=nCancel;
+ $('#ncat').innerHTML=[['in',['text','image','video','audio']],['ai',['llm','igen','vgen','audio_gen']]].map(([g,ts])=>`<h4>${t('n_g_'+g)}</h4>`+ts.map(k=>`<div class="ci" draggable="true" data-nt="${k}"><i style="background:${PC[NT[k].outs[0][1]]}"></i><span>${esc(t('n_'+k))}</span></div>`).join('')).join('')+`<h4>Импортированные типы</h4>`+Object.entries(EXTNODES).map(([k,v])=>`<div class="ci" draggable="true" data-nt="${v}" data-ext="${k}"><i style="background:${PC[NT[v].outs[0]?.[1]||NT[v].ins[0]?.[1]||'text']}"></i><span>${esc(k)}</span></div>`).join('')+`<h4>${t('n_g_misc')}</h4><div class="ci" draggable="true" data-nt="group"><i style="background:#9aa3b8"></i><span>${esc(t('n_group'))}</span></div>`;
+ let cnt=0;document.querySelectorAll('.ci').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('text/mattnode',c.dataset.nt);
+  c.onclick=()=>{const r=nvp().getBoundingClientRect(),p=toW(r.left+r.width/2,r.top+r.height/2),o=(cnt++%6)*GRID;if(c.dataset.nt==='group')nAddGroup(p.x-GRID*10+o,p.y-GRID*4+o);else{const n=nAdd(c.dataset.nt,p.x-NW/2+o,p.y-90+o);if(c.dataset.ext){n.data.label=c.dataset.ext;n.data.externalType=c.dataset.ext;$('.nh b',$(`.nd[data-id="${n.id}"]`)).textContent=c.dataset.ext;nDirty()}}}});
+ NRO=new ResizeObserver(nEdgesSoon);NG.groups.forEach(addGroupEl);NG.nodes.forEach(addNodeEl);applyView();nBind();drawPipeSel();drawBusy();requestAnimationFrame(drawEdges);nEstAll();nSessionList();
+ if(!nInited){nInited=true;nBoot()}}
+function nScope(){return NG.sessionScope||(NG.id?'pipe:'+NG.id:'graph:'+String(NG.name||'draft').trim().toLowerCase().slice(0,120))}
+function nDrawSessions(){const s=$('#nSessions');if(!s)return;s.innerHTML=`<option value="">${esc(t('n_sessions'))}</option>`+NSESS.map(x=>`<option value="${esc(x.id)}">${esc(x.label)} · ${new Date(x.updated*1000).toLocaleString()}</option>`).join('');s.value=NSESSION&&NSESS.some(x=>x.id===NSESSION)?NSESSION:''}
+async function nSessionList(){try{const q=await J('/api/sessions?scope='+encodeURIComponent(nScope()));NSESS=q.sessions||[]}catch(e){NSESS=[]}nDrawSessions()}
+async function nSessionSave(){if(NSESSION_READONLY)return;const r=await J('/api/sessions','POST',{id:NSESSION||undefined,scope:nScope(),label:NSESSION?(NSESS.find(x=>x.id===NSESSION)?.label||'Текущая сессия'):'Сессия '+(NSESS.length+1),graph:nSer()});NSESSION=r.id;await nSessionList()}
+async function nSessionFork(){const r=await J('/api/sessions','POST',{scope:nScope(),label:'Вариант '+(NSESS.length+1),graph:nSer()});NSESSION=r.id;NSESSION_READONLY=false;await nSessionList()}
+async function nNewSession(){if(NG.busy)return;try{if(!NSESSION_READONLY&&NSESSION)await nSessionSave();const g=nSer();for(const n of g.nodes){if(n.data){delete n.data.res;delete n.data.cost;delete n.data.costA;delete n.data.pass}}NRUN={};const r=await J('/api/sessions','POST',{scope:nScope(),label:'Сессия '+(NSESS.length+1),graph:g});nLoad(g,NG.name,NG.id,r.id);NSESSION_READONLY=false;nSessionList()}catch(e){showErr(netMsg(e))}}
+async function nSessionOpen(id){if(!id)return;if(!nConfirm()){nDrawSessions();return}try{const x=await J('/api/sessions/'+encodeURIComponent(id));nLoad(x.graph,NG.name,NG.id,x.id);NSESSION_READONLY=true;nSessionList()}catch(e){showErr(netMsg(e));nDrawSessions()}}
+async function nBoot(){await nPipes();const cur=NPIPES.find(p=>p.id===S.pipe_cur);if(cur&&!NG.nodes.length){nLoad(cur.graph,cur.name,cur.id);return}
+ if(!NG.nodes.length){try{const g=JSON.parse(localStorage.getItem('mattai_pipe_draft')||'null');if(g&&g.nodes&&g.nodes.length){nLoad(g,g.name,null);NG.dirty=true;const d=$('#nDirty');if(d)d.textContent='●'}}catch(e){}}}
+
+/* ---- cost estimate (public Siray rates when available, otherwise run history) ---- */
+const NEST_KEYS=['size','resolution','quality','image_size','aspect_ratio','duration','n','image_count','candidate_count','batch_size','fps','format','output_format','generate_audio','audio','audio_enable'];
+function nCollect(n,P){const PD=n.data.params||{},p={};
+ nCtl(P).forEach(c=>{if(c.k.startsWith('__'))return;let v=PD[c.k];if(v===undefined)v=c.def;p[c.k]=c.bool?!!v:c.num?Number(v):v});
+ const dims=nDims(P);if(dims.length){const tr=PD.__tier!==undefined?PD.__tier:sizeTier(P.size.default||dims[0]),ra=PD.__ratio!==undefined?PD.__ratio:ratioOf(P.size.default||dims[0]);
+  p.size=nBestDim(dims,tr,ra)||dims[0]}
+ if(n.type==='vgen'){const raw=nIn(n.id,'duration','text').join(' ').trim(),num=Number(raw),spec=P.duration||{};if(raw&&Number.isFinite(num)){if(Array.isArray(spec.enum)&&spec.enum.length)p.duration=spec.enum.reduce((a,b)=>Math.abs(Number(b)-num)<Math.abs(Number(a)-num)?b:a,spec.enum[0]);else p.duration=Math.max(Number(spec.minimum)||4,Math.min(Number(spec.maximum)||15,num))}}
+ return p}
+const nAvg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+async function nRunAudio(n){const D=n.data,text=(nIn(n.id,'prompt','text').join('\n\n')||D.text||'').trim();if(!text)throw new Error(t('e_prompt'));const r=await J('/api/audio','POST',{text,voice:D.voice||'alloy',model:D.model||'gpt-4o-mini-tts',instructions:D.instructions||'',project:apId(),pipeline_run:NRUNTOKEN},NCTRL?.signal);if(NG.cancelled)throw new Error(t('n_cancelled'));D.res=[{t:'asset',file:r.file,kind:'audio'}];D.cost=r.cost;D.costA=r.cost==null;refresh()}
+function nEstimate(n){const D=n.data;if(!D.model)return null;const schema=NSCH[D.model]||{},price=schema.pricing||NSCH['__price:'+D.model]||{};let official=null;
+ if(n.type==='llm'&&price.input_per_million!=null&&price.output_per_million!=null){const base=nIn(n.id,'in','text').join('\n\n'),sys=nIn(n.id,'sys','text').join('\n\n'),extra=nPorts(n,'in').filter(([p,ty])=>ty==='text'&&p!=='in'&&p!=='sys').reduce((s,[p])=>s+nIn(n.id,p,'text').join('').length,0),chars=(base||String(D.text||'')).length+String(D.sys||'').length+sys.length+extra;const input=Math.max(1,Math.ceil(chars/4)),output=Math.max(256,Math.min(6000,fieldList(D.outputs).length*180||1000));official=(input*price.input_per_million+output*price.output_per_million)/1000000}
+ if(n.type==='audio_gen'){const chars=String(D.text||'').length+nIn(n.id,'prompt','text').join('').length;if(price.per_million_characters!=null)official=chars*price.per_million_characters/1000000;else if(price.per_thousand_characters!=null)official=chars*price.per_thousand_characters/1000}
+ if(n.type==='igen'&&price.per_image!=null){const P=schema.properties||{},p=nCollect(n,P),qty=Number(p.n||p.image_count||p.candidate_count||p.batch_size||1);official=price.per_image*Math.max(1,qty)}
+ if(n.type==='vgen'){const P=schema.properties||{},p=nCollect(n,P),duration=Number(p.duration||P.duration?.default||5),qty=Math.max(1,Number(p.batch_size||p.n||1)),res=String(p.resolution||p.size||p.quality||'').toLowerCase(),matrix=price.video_matrix&&price.video_matrix[String(duration)];if(matrix&&matrix[res]!=null)official=matrix[res]*qty;else if(price.per_second_by_resolution?.[res]!=null)official=price.per_second_by_resolution[res]*duration*qty;else if(price.per_video!=null)official=price.per_video*qty;else if(price.per_second!=null)official=price.per_second*duration*qty}
+ if(official!=null&&Number.isFinite(official))return{usd:official,kind:'official',n:1};const log=(S.price_log||{})[D.model]||[];
+ if(n.type==='llm')return log.length?{usd:nAvg(log.map(l=>l.usd)),kind:'avg',n:log.length}:{kind:'none'};
+ if(n.type==='audio_gen'){if(!log.length)return{kind:'none'};const voice=D.voice||'alloy',m=log.filter(l=>String((l.sig||{}).voice||'')===voice);return m.length?{usd:nAvg(m.map(l=>l.usd)),kind:'exact',n:m.length}:{usd:nAvg(log.map(l=>l.usd)),kind:'avg',n:log.length}}
+ const P=(NSCH[D.model]||{}).properties;if(!P)return null;if(!log.length)return{kind:'none'};
+ const p=nCollect(n,P),sk=n.type==='vgen'?'duration':'n',noAsp=NEST_KEYS.filter(k=>k!=='aspect_ratio'),oth=noAsp.filter(k=>k!==sk);
+ const same=(l,ks)=>ks.every(k=>String((l.sig||{})[k]==null?'':(l.sig||{})[k])===String(p[k]==null?'':p[k]));
+ let m=log.filter(l=>same(l,NEST_KEYS));if(!m.length)m=log.filter(l=>same(l,noAsp));
+ if(m.length)return{usd:nAvg(m.map(l=>l.usd)),kind:'exact',n:m.length};
+ const q=Number(p[sk]);m=log.filter(l=>same(l,oth)&&Number((l.sig||{})[sk])>0);
+ if(m.length&&q>0)return{usd:nAvg(m.map(l=>l.usd/Number(l.sig[sk])))*q,kind:'scaled',n:m.length};
+ return{usd:nAvg(log.map(l=>l.usd)),kind:'avg',n:log.length}}
+function nEstNode(n){const el=$(`.nd[data-id="${n.id}"]`),b=el&&$('.nest',el);if(!b)return;const D=n.data,e=nEstimate(n);let h='';
+ if(e&&e.kind==='none')h=`<b>${t('n_est')}:</b> <small>${t('n_est_none')}</small>`;
+ else if(e)h=`<b>${t('n_est')}: ≈${usd(e.usd)}</b><small>${t('n_est_'+e.kind,{n:e.n})}</small>`;
+ if(D.cost!=null)h+=`<div>${t('n_fact')}: ${D.costA?'≈':''}${usd(D.cost)}</div>`;
+ b.innerHTML=h}
+function nEstAll(){let sum=0,miss=0;
+ NG.nodes.forEach(n=>{if(NT[n.type].cat!=='ai')return;nEstNode(n);const e=nEstimate(n);if(e&&e.usd!=null)sum+=e.usd;else miss++});
+ const tot=$('#nTot');if(tot)tot.textContent=t('n_total')+': ≈'+usd(sum)+(miss?` (+${miss} ${t('n_nodata')})`:'')}
+let nEstT=0;
+function nEstSoon(){if(nEstT)return;nEstT=requestAnimationFrame(()=>{nEstT=0;nEstAll()})}
+nHistReset();
+
+/* ---------- account dialog, settings, chrome ---------- */
+function accHTML(){const a=S.account,s=S.stats||{},tr=(k,v)=>`<div><small>${t(k)}</small><b>${v}</b></div>`;
+ const mods=Object.entries(s.models||{}).sort((x,y)=>y[1].usd-x[1].usd).slice(0,10);
+ return `<p class="note" style="margin:0 0 4px">${a?`${t('acc_user')}: <b style="color:var(--txt)">${esc(a.user_name)}</b> · ${esc(a.email)} · ${esc(a.user_id)}`:esc(S.account_err||t('acc_err'))}</p>
+ <div class="acc">${tr('acc_bal',usd(a&&a.balance))}${tr('acc_coupon',usd(a&&a.coupon_balance))}${tr('acc_avail',usd(a&&a.available_balance))}${tr('acc_frozen',usd(a&&a.frozen_balance))}${tr('sp_day',usd(s.day))}${tr('sp_week',usd(s.week))}${tr('sp_month',usd(s.month))}${tr('sp_total',usd(s.total))}${tr('calls',s.count||0)}</div>
+ <p class="note" style="margin:8px 0 4px"><b>${t('by_kind')}</b>: ${t('kind_image')} ${usd(s.image)} · ${t('kind_video')} ${usd(s.video)} · ${t('kind_llm')} ${usd(s.llm)}</p>
+ ${mods.length?`<table><tr><th>${t('by_model')}</th><th class="n">${t('calls')}</th><th class="n">${t('sp_total')}</th><th class="n">${t('avg')}</th><th class="n">${t('avg_time')}</th></tr>${mods.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.n}</td><td class="n">${usd(v.usd)}</td><td class="n">${usd(v.avg)}</td><td class="n">${v.avg_secs} ${t('sec')}</td></tr>`).join('')}</table>`:''}
+ ${Object.keys(S.owners||{}).length?`<p class="note" style="margin:10px 0 2px"><b>${t('owners')}</b>: ${Object.entries(S.owners).sort((x,y)=>y[1]-x[1]).map(([k,v])=>esc(k)+' '+v).join(' · ')}</p>`:''}<p class="note">${t('acc_note')}</p>`}
+async function openAccount(){$('#accBody').innerHTML=accHTML();$('#accd').showModal();try{const d=await J('/api/account');S.account=d.account;S.account_err=d.err;$('#accBody').innerHTML=accHTML();updateTop()}catch(e){}}
+['stA','stD','stT','stK'].forEach(i=>$('#'+i).onclick=openAccount);$('#accX').onclick=()=>$('#accd').close();$('#accR').onclick=openAccount;
+$('#setb').onclick=()=>{$('#kIn').value='';$('#fxIn').checked=FX;$('#sets').showModal()};$('#sX').onclick=()=>$('#sets').close();
+$('#sSave').onclick=async()=>{try{await J('/api/config','POST',{key:$('#kIn').value,fx3d:$('#fxIn').checked});FX=$('#fxIn').checked;applyFx();$('#sets').close();refresh(true)}catch(e){showErr(e.message)}};
+const syncLabel=s=>s.code==='done'?t('sync_done',{n:s.n}):s.code==='error'?t('sync_err',{x:L['e_'+s.text]?t('e_'+s.text):s.text}):t('sync_loading');
+const pollSync=()=>{const iv=setInterval(async()=>{try{const s=await J('/api/sync-status');$('#syncMsg').textContent=syncLabel(s);if(!s.running){clearInterval(iv);await refresh(true)}}catch(e){clearInterval(iv)}},1200)};
+$('#sync').onclick=async()=>{try{$('#syncMsg').textContent=t('sync_loading');await J('/api/sync-models','POST',{});pollSync()}catch(e){showErr(e.message)}};
+function applyFx(){document.documentElement.classList.toggle('fx',FX&&!matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function applyStatic(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang))}
+function setLang(l,save){lang=l;if(save)J('/api/config','POST',{lang:l}).catch(()=>{});applyStatic();drawProjSel();updateTop();render()}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l,true));
+function editorSrc(x){if(!x)return'';if(x.t==='url')return x.url||x.file||'';if(x.t==='ref')return '/refs/'+encodeURIComponent(x.file||'');return '/assets/'+encodeURIComponent(x.file||'')}
+function renderEditor(){const clips=EDITOR.clips||[],active=Math.max(0,Math.min(EDITOR.active||0,clips.length-1)),cur=clips[active],cfg=EDITOR.settings||{};EDITOR.active=active;
+ $('#main').innerHTML='<div style="height:100%;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:14px;overflow:auto"><section style="min-width:0;display:flex;flex-direction:column;gap:10px"><div class="row"><b>Эдитор · шоты: '+clips.length+'</b><span class="sp"></span><button class="g" id="editorNodes">К графу</button></div><div style="flex:1;min-height:280px;background:#08090d;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center">'+(cur?'<video id="editorPlayer" controls style="max-width:100%;max-height:100%" src="'+esc(editorSrc(cur))+'"></video>':'<div class="empty">Подключите видео к ноде «Вывод шотов в редактор» и запустите её</div>')+'</div><div style="border:1px solid var(--line);border-radius:12px;padding:10px;background:#11141e"><div class="note">ДОРОЖКА · '+(clips.reduce((n,c)=>n+(Number(c.duration)||0),0).toFixed(1))+' сек</div><div style="display:flex;gap:8px;overflow:auto;padding:8px 0">'+clips.map((c,i)=>'<div style="min-width:150px;border:1px solid '+(i===active?'var(--acc)':'var(--line)')+';border-radius:8px;padding:6px;cursor:pointer" data-clip="'+i+'"><video muted preload="metadata" src="'+esc(editorSrc(c))+'" style="width:100%;height:75px;object-fit:cover"></video><small>Шот '+(i+1)+' · '+esc(c.file||'video')+'</small><div><button class="g" data-up="'+i+'">↑</button><button class="g" data-down="'+i+'">↓</button><button class="g d" data-remove="'+i+'">×</button></div></div>').join('')+'</div></div>'+(EDITOR.audio||[]).map(a=>'<audio controls style="width:100%" src="'+esc(editorSrc(a))+'"></audio>').join('')+'</section><section style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto"><h3 style="margin:0 0 12px">Параметры вывода</h3><div class="meta">'+['format','default_duration','default_model','default_resolution','default_aspect_ratio','default_last_frame','extra_audio_count'].map(k=>'<div><small>'+esc(k)+'</small><b>'+esc(cfg[k]??'—')+'</b></div>').join('')+'</div></section></div>';
+ const player=$('#editorPlayer');if(player&&cur){player.onloadedmetadata=()=>{if(cur.start>0)player.currentTime=cur.start};player.ontimeupdate=()=>{if(cur.end>cur.start&&player.currentTime>=cur.end)player.pause()}}$('#editorNodes').onclick=()=>setTab('nodes');document.querySelectorAll('[data-clip]').forEach(x=>x.onclick=e=>{if(e.target.closest('button'))return;EDITOR.active=+x.dataset.clip;renderEditor()});document.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>{const i=+x.dataset.up;if(i>0){[clips[i-1],clips[i]]=[clips[i],clips[i-1]];EDITOR.active=i-1;renderEditor()}});document.querySelectorAll('[data-down]').forEach(x=>x.onclick=()=>{const i=+x.dataset.down;if(i<clips.length-1){[clips[i+1],clips[i]]=[clips[i],clips[i+1]];EDITOR.active=i+1;renderEditor()}});document.querySelectorAll('[data-remove]').forEach(x=>x.onclick=()=>{clips.splice(+x.dataset.remove,1);EDITOR.active=Math.max(0,active-1);renderEditor()})}
+function render(){tab==='assets'?renderAssets():tab==='lib'?renderLib():tab==='llm'?renderLLM():tab==='nodes'?renderNodes():tab==='editor'?renderEditor():renderGen()}
+function setTab(x){tab=x;document.querySelectorAll('aside .tab[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===x));render()}
+document.querySelectorAll('aside .tab[data-t]').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function updateTop(){const a=S.account,s=S.stats||{};$('#hAvail').textContent=a?usd(a.available_balance):'—';
+ $('#hSub').textContent=a?`${t('frozen')} ${usd(a.frozen_balance)} · ${t('coupon')} ${usd(a.coupon_balance)}`:(S.key_hint?(S.account_err?t('acc_err'):'…'):t('no_key'));
+ $('#hDay').textContent=usd(s.day);$('#hTot').textContent=usd(s.total);$('#hKey').textContent=a?a.user_name:(S.key_hint||t('no_key'))}
+async function refresh(rerender){try{S=await J('/api/state')}catch(e){return}updateTop();hint();if(tab==='nodes')nEstAll();
+ const s=JSON.stringify(S.assets.map(a=>a.id))+JSON.stringify((S.library||[]).map(e=>[e.id,e.name,e.type,e.images.length]))+S.models.length+(S.llm||[]).length+JSON.stringify(S.jobs.map(j=>[j.id,j.status,j.error,j.cost,j.est]));
+ if(rerender){if(tab==='nodes'){if(!NG.busy)renderNodes()}else if(tab==='assets')renderAssets();else if(tab==='lib')renderLib();else if(tab==='llm'){if(!$('#lm'))renderLLM();else{const c=$('#lm');if(c.options.length!==(S.llm||[]).length)renderLLM()}}else if(F&&$('#mi'))updateModels();else renderGen()}
+ else if(s!==sig){if(tab==='assets')renderAssets();else if(tab==='lib')renderLib();else if(tab==='image'||tab==='video')renderFeed()}sig=s}
+
+/* 3D tilt */
+document.addEventListener('mousemove',e=>{if(!document.documentElement.classList.contains('fx'))return;const el=e.target.closest&&e.target.closest('.tilt');if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,k=Math.min(1,260/Math.max(r.width,r.height))*9;
+ el.style.setProperty('--ry',(x*k).toFixed(2)+'deg');el.style.setProperty('--rx',(-y*k).toFixed(2)+'deg');el.style.setProperty('--mx',((x+.5)*100).toFixed(0)+'%');el.style.setProperty('--my',((y+.5)*100).toFixed(0)+'%')});
+document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('.tilt');if(el&&!el.contains(e.relatedTarget)){el.style.removeProperty('--rx');el.style.removeProperty('--ry')}});
+
+(async()=>{await refresh();if(S.lang&&LANGS.includes(S.lang))lang=S.lang;else{const n=(navigator.language||'ru').slice(0,2);lang=n==='sr'?'sr':n==='en'?'en':'ru'}
+ AP=S.active_project||'';drawProjSel();setPfs(+S.prompt_fs||17,true);FX=S.fx3d!==false;QP=S.qpref||null;applyFx();applyStatic();updateTop();setTab('image');
+ if(!S.key_hint)$('#sets').showModal();
+ else if(!S.synced&&!autoSynced){autoSynced=true;J('/api/sync-models','POST',{}).then(pollSync).catch(()=>{})}
+ setInterval(refresh,2500)})();
+})();
+</script></body></html>
